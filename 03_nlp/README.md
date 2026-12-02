@@ -2,6 +2,8 @@
 
 This product estimates whether a real clothing review expresses positive or negative sentiment so staff can prioritize reading it. It does not replace the original message or make customer decisions.
 
+![Voice of the Customer product interface](../site/assets/screenshots/03-review-insights.png)
+
 ## Project layout
 
 ```text
@@ -16,7 +18,7 @@ This product estimates whether a real clothing review expresses positive or nega
 ```bash
 python 03_nlp/training/download_kaggle_data.py
 python 03_nlp/training/review_sentiment.py
-python -m unittest discover -s 03_nlp/tests -v
+(cd 03_nlp && python -m unittest discover -s tests -v)
 PORT=7861 python app.py
 ```
 

@@ -18,10 +18,8 @@ MIN_SIMILARITY = 0.08
 
 
 @lru_cache(maxsize=2)
-def _load_index(path: str) -> dict[str, Any]:
-    from sklearn.decomposition import TruncatedSVD
+def _load_index(path: str, include_hybrid: bool = True) -> dict[str, Any]:
     from sklearn.feature_extraction.text import TfidfVectorizer
-    from sklearn.preprocessing import Normalizer
 
     knowledge_path = Path(path)
     if not knowledge_path.is_file():
@@ -36,9 +34,28 @@ def _load_index(path: str) -> dict[str, Any]:
     documents = [f"{row['question']} {row['answer']}" for row in records]
 
     word_vectorizer = TfidfVectorizer(
-        stop_words="english", ngram_range=(1, 2), max_features=50_000, sublinear_tf=True
+        stop_words="english",
+        ngram_range=(1, 2),
+        max_features=50_000 if include_hybrid else 30_000,
+        sublinear_tf=True,
     )
     word_matrix = word_vectorizer.fit_transform(documents)
+
+    index = {
+        "records": records,
+        "word_vectorizer": word_vectorizer,
+        "word_matrix": word_matrix,
+        "char_vectorizer": None,
+        "char_matrix": None,
+        "lsa_svd": None,
+        "lsa_norm": None,
+        "lsa_matrix": None,
+    }
+    if not include_hybrid:
+        return index
+
+    from sklearn.decomposition import TruncatedSVD
+    from sklearn.preprocessing import Normalizer
 
     char_vectorizer = TfidfVectorizer(
         analyzer="char_wb", ngram_range=(3, 5), max_features=40_000, sublinear_tf=True
@@ -53,16 +70,16 @@ def _load_index(path: str) -> dict[str, Any]:
         lsa_norm = Normalizer(copy=False)
         lsa_matrix = lsa_norm.fit_transform(lsa_svd.fit_transform(word_matrix))
 
-    return {
-        "records": records,
-        "word_vectorizer": word_vectorizer,
-        "word_matrix": word_matrix,
-        "char_vectorizer": char_vectorizer,
-        "char_matrix": char_matrix,
-        "lsa_svd": lsa_svd,
-        "lsa_norm": lsa_norm,
-        "lsa_matrix": lsa_matrix,
-    }
+    index.update(
+        {
+            "char_vectorizer": char_vectorizer,
+            "char_matrix": char_matrix,
+            "lsa_svd": lsa_svd,
+            "lsa_norm": lsa_norm,
+            "lsa_matrix": lsa_matrix,
+        }
+    )
+    return index
 
 
 def retrieve(
@@ -73,10 +90,14 @@ def retrieve(
 ) -> list[dict[str, str | float]]:
     if top_k < 1:
         raise ValueError("top_k must be positive.")
+    if mode not in {"hybrid", "lexical"}:
+        raise ValueError("mode must be 'hybrid' or 'lexical'.")
     query = question.strip()
     if not query:
         return []
-    index = _load_index(str(Path(knowledge_path).resolve()))
+    index = _load_index(
+        str(Path(knowledge_path).resolve()), include_hybrid=mode == "hybrid"
+    )
     records = index["records"]
 
     word_q = index["word_vectorizer"].transform([query])

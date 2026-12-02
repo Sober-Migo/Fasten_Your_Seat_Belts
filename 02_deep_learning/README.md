@@ -2,6 +2,8 @@
 
 This customer-facing product assigns one of six catalog categories to an uploaded apparel photo. It is not a damage, quality, or safety inspector.
 
+![Apparel Vision product interface](../site/assets/screenshots/02-apparel-vision.png)
+
 ## Project layout
 
 ```text
@@ -16,7 +18,7 @@ This customer-facing product assigns one of six catalog categories to an uploade
 ```bash
 python 02_deep_learning/training/download_kaggle_data.py
 python 02_deep_learning/training/product_image_triage.py
-python -m unittest discover -s 02_deep_learning/tests -v
+(cd 02_deep_learning && python -m unittest discover -s tests -v)
 PORT=7861 python app.py
 ```
 

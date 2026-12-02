@@ -1,10 +1,8 @@
 """Database helpers: connection for the FastAPI service."""
 
-import sqlite3
-
-from .executor import get_db_path
+from .executor import get_connection as open_database
 
 
 def get_connection(db_path=None):
-    """Open a connection to the sample SQLite database."""
-    return sqlite3.connect(db_path or get_db_path())
+    """Open a connection to the Kaggle Online Retail database."""
+    return open_database(db_path)

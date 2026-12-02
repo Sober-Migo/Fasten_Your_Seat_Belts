@@ -1,62 +1,149 @@
-"""One-time generator for the sample SQLite demo database.
+"""Build a queryable SQLite database from the bundled Kaggle Online Retail data."""
 
-Creates database/sample_company.db with two tables
-(customers, orders) and a handful of rows used to exercise the SQL
-Analyzer skill and its read-only regression tests.
-"""
+from __future__ import annotations
 
-import os
+import csv
+import io
 import sqlite3
+import tempfile
+from datetime import datetime
+from pathlib import Path
+from zipfile import ZipFile
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, "sample_company.db")
+DATABASE_DIR = Path(__file__).resolve().parent
+ARCHIVE_PATH = DATABASE_DIR / "online-retail.zip"
+DB_PATH = DATABASE_DIR / "online_retail.sqlite"
+SOURCE_CSV = "Online_Retail.csv"
 
 
-def build_db(path):
-    conn = sqlite3.connect(path)
-    cursor = conn.cursor()
+def build_db(
+    archive_path: str | Path = ARCHIVE_PATH,
+    database_path: str | Path = DB_PATH,
+) -> int:
+    """Create the full transaction table and return the imported source-row count."""
+    source_archive = Path(archive_path)
+    if not source_archive.is_file():
+        raise FileNotFoundError(
+            f"Kaggle archive not found at {source_archive}. "
+            "Run database/download_dataset.py first."
+        )
 
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS customers (
-            customer_id INTEGER PRIMARY KEY,
-            name TEXT NOT NULL,
-            country TEXT NOT NULL
-        );
-    """)
+    destination = Path(database_path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(
+        dir=destination.parent,
+        prefix=f".{destination.name}.",
+        suffix=".tmp",
+        delete=False,
+    ) as temporary:
+        temporary_path = Path(temporary.name)
 
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS orders (
-            order_id INTEGER PRIMARY KEY,
-            customer_id INTEGER,
-            amount REAL,
-            order_date TEXT,
-            FOREIGN KEY(customer_id) REFERENCES customers(customer_id)
-        );
-    """)
+    imported_rows = 0
+    try:
+        with ZipFile(source_archive) as archive:
+            csv_name = next(
+                (
+                    name
+                    for name in archive.namelist()
+                    if Path(name).name == SOURCE_CSV
+                ),
+                None,
+            )
+            if csv_name is None:
+                raise ValueError(
+                    f"Kaggle archive does not contain {SOURCE_CSV}."
+                )
+            with archive.open(csv_name) as raw_csv:
+                reader = csv.DictReader(
+                    io.TextIOWrapper(raw_csv, encoding="cp1252", newline="")
+                )
+                required = {
+                    "InvoiceNo",
+                    "StockCode",
+                    "Description",
+                    "Quantity",
+                    "InvoiceDate",
+                    "UnitPrice",
+                    "CustomerID",
+                    "Country",
+                }
+                missing = required.difference(reader.fieldnames or [])
+                if missing:
+                    raise ValueError(
+                        f"Online Retail CSV is missing columns: {', '.join(sorted(missing))}"
+                    )
 
-    cursor.executemany(
-        "INSERT OR IGNORE INTO customers VALUES (?, ?, ?)",
-        [
-            (1, "Ahmed Magdy", "Egypt"),
-            (2, "John Doe", "USA"),
-            (3, "Sarah Connor", "UK"),
-        ],
-    )
+                connection = sqlite3.connect(temporary_path)
+                try:
+                    connection.execute(
+                        """
+                        CREATE TABLE transactions (
+                            invoice_no TEXT NOT NULL,
+                            stock_code TEXT NOT NULL,
+                            description TEXT,
+                            quantity INTEGER NOT NULL,
+                            invoice_date TEXT NOT NULL,
+                            unit_price REAL NOT NULL,
+                            customer_id INTEGER,
+                            country TEXT NOT NULL
+                        )
+                        """
+                    )
+                    batch = []
+                    for row in reader:
+                        invoice_date = datetime.strptime(
+                            row["InvoiceDate"].strip(), "%m/%d/%y %H:%M"
+                        ).strftime("%Y-%m-%d %H:%M:%S")
+                        customer_id = row["CustomerID"].strip()
+                        batch.append(
+                            (
+                                row["InvoiceNo"].strip(),
+                                row["StockCode"].strip(),
+                                (row["Description"] or "").strip() or None,
+                                int(row["Quantity"]),
+                                invoice_date,
+                                float(row["UnitPrice"]),
+                                int(float(customer_id)) if customer_id else None,
+                                row["Country"].strip(),
+                            )
+                        )
+                        if len(batch) == 5000:
+                            connection.executemany(
+                                """
+                                INSERT INTO transactions VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                                """,
+                                batch,
+                            )
+                            imported_rows += len(batch)
+                            batch.clear()
 
-    cursor.executemany(
-        "INSERT OR IGNORE INTO orders VALUES (?, ?, ?, ?)",
-        [
-            (101, 1, 1500.0, "2026-10-01"),
-            (102, 1, 2300.0, "2026-10-15"),
-            (103, 2, 450.0, "2026-10-20"),
-            (104, 3, 3100.0, "2026-11-01"),
-        ],
-    )
+                    if batch:
+                        connection.executemany(
+                            "INSERT INTO transactions VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                            batch,
+                        )
+                        imported_rows += len(batch)
 
-    conn.commit()
-    conn.close()
+                    connection.executescript(
+                        """
+                        CREATE INDEX idx_transactions_invoice_date
+                            ON transactions(invoice_date);
+                        CREATE INDEX idx_transactions_country
+                            ON transactions(country);
+                        CREATE INDEX idx_transactions_stock_code
+                            ON transactions(stock_code);
+                        """
+                    )
+                    connection.commit()
+                finally:
+                    connection.close()
+
+        temporary_path.replace(destination)
+    finally:
+        temporary_path.unlink(missing_ok=True)
+    return imported_rows
 
 
 if __name__ == "__main__":
-    build_db(DB_PATH)
-    print(f"Sample database created successfully at: {DB_PATH}")
+    count = build_db()
+    print(f"Imported {count:,} Kaggle transactions into {DB_PATH}")

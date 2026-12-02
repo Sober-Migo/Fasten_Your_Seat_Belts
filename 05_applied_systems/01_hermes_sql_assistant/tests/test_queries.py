@@ -1,112 +1,86 @@
-# SQL Database Analyzer — Regression Tests
-
-# Read-only queries that validate schema and results for the
-# `sample_company.db` SQLite demo database. These tests exercise only
-# `SELECT` statements.
-
-import os
 import sqlite3
 import sys
+import tempfile
+import unittest
+from pathlib import Path
 
-# Resolve paths relative to the project root so the suite runs from any
-# working directory.
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_PROJECT_ROOT = os.path.dirname(_HERE)
-DB_PATH = os.path.join(_PROJECT_ROOT, "database", "sample_company.db")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
-# Hard expections: an INSERT/UPDATE/DELETE/DROP anywhere in a candidate query fails validation.
-BAD_MARKERS = ("INSERT", "UPDATE", "DELETE", "DROP", "PRAGMA", "ATTACH", "REPLACE")
+from api.executor import get_connection, run_query
+from database.setup_db import build_db
 
-
-def get_schema(conn):
-    rows = conn.execute(
-        "SELECT name, sql FROM sqlite_master WHERE type='table' ORDER BY name"
-    ).fetchall()
-    return {name: sql for name, sql in rows}
+DB_PATH = PROJECT_ROOT / "database" / "online_retail.sqlite"
 
 
-def is_read_only(query):
-    upper = query.upper().strip()
-    return not any(marker in upper for marker in BAD_MARKERS)
+class OnlineRetailQueryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if not DB_PATH.is_file():
+            build_db(database_path=DB_PATH)
 
+    def setUp(self):
+        self.connection = get_connection(DB_PATH)
 
-def validate_query(conn, query):
-    """Raise on any non-read-only construct. Returns normalized query."""
-    assert is_read_only(query), f"Write/non-SELECT construct rejected: {query!r}"
-    return query.strip()
+    def tearDown(self):
+        self.connection.close()
 
+    def test_database_contains_the_full_source_transactions(self):
+        rows = self.connection.execute(
+            "SELECT COUNT(*), MIN(invoice_date), MAX(invoice_date) FROM transactions"
+        ).fetchone()
+        self.assertEqual(rows[0], 541_909)
+        self.assertEqual(rows[1], "2010-12-01 08:26:00")
+        self.assertEqual(rows[2], "2011-12-09 12:50:00")
 
-def run_query(conn, query):
-    validate_query(conn, query)
-    cur = conn.execute(query)
-    cols = [d[0] for d in cur.description] if cur.description else []
-    return cols, cur.fetchall()
+    def test_database_builder_imports_the_bundled_kaggle_archive(self):
+        with tempfile.TemporaryDirectory() as directory:
+            temporary_db = Path(directory) / "online_retail.sqlite"
+            imported_rows = build_db(database_path=temporary_db)
+            with sqlite3.connect(temporary_db) as connection:
+                row_count = connection.execute(
+                    "SELECT COUNT(*) FROM transactions"
+                ).fetchone()[0]
+        self.assertEqual(imported_rows, 541_909)
+        self.assertEqual(row_count, 541_909)
 
+    def test_total_revenue_excludes_returns_and_cancellations(self):
+        columns, rows = run_query(
+            self.connection,
+            """
+            SELECT ROUND(SUM(quantity * unit_price), 2) AS revenue_gbp,
+                   COUNT(DISTINCT invoice_no) AS invoice_count
+            FROM transactions
+            WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND unit_price > 0
+            """,
+        )
+        self.assertEqual(columns, ["revenue_gbp", "invoice_count"])
+        self.assertEqual(rows[0], (10_666_684.54, 19_960))
 
-def test_tables_exist():
-    conn = sqlite3.connect(DB_PATH)
-    try:
-        schema = get_schema(conn)
-        assert {"customers", "orders"} <= set(schema.keys()), schema.keys()
-    finally:
-        conn.close()
+    def test_top_country_is_the_united_kingdom(self):
+        _, rows = run_query(
+            self.connection,
+            """
+            SELECT country, ROUND(SUM(quantity * unit_price), 2) AS revenue_gbp
+            FROM transactions
+            WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND unit_price > 0
+            GROUP BY country ORDER BY revenue_gbp DESC LIMIT 3
+            """,
+        )
+        self.assertEqual(rows[0][0], "United Kingdom")
+        self.assertAlmostEqual(rows[0][1], 9_025_222.08)
 
-
-def test_customers_rows():
-    conn = sqlite3.connect(DB_PATH)
-    try:
-        _, rows = run_query(conn, "SELECT * FROM customers")
-        names = [r[1] for r in rows]
-        assert "Ahmed Magdy" in names
-        assert "John Doe" in names
-        assert "Sarah Connor" in names
-    finally:
-        conn.close()
-
-
-def test_orders_amount_sum():
-    conn = sqlite3.connect(DB_PATH)
-    try:
-        _, rows = run_query(conn, """
-            SELECT SUM(o.amount) AS total, COUNT(*) AS n
-            FROM orders o
-        """)
-        total, n = rows[0]
-        assert n == 4
-        assert total == 7350.0
-    finally:
-        conn.close()
-
-
-def test_customers_orders_join():
-    conn = sqlite3.connect(DB_PATH)
-    try:
-        _, rows = run_query(conn, """
-            SELECT c.name, o.amount
-            FROM customers c
-            JOIN orders o ON c.customer_id = o.customer_id
-            ORDER BY o.amount DESC
-        """)
-        assert rows[0][0] == "Sarah Connor"  # 3100.0 largest
-        assert rows[1][0] == "Ahmed Magdy"  # 2300.0
-    finally:
-        conn.close()
+    def test_write_queries_are_rejected(self):
+        for query in (
+            "DELETE FROM transactions",
+            "CREATE TABLE unexpected (id INTEGER)",
+            "UPDATE transactions SET quantity = 0",
+        ):
+            with self.subTest(query=query):
+                with self.assertRaisesRegex(ValueError, "Only read-only SELECT"):
+                    run_query(self.connection, query)
 
 
 if __name__ == "__main__":
-    import traceback
-    conn = sqlite3.connect(DB_PATH)
-    failed = []
-    for name, fn in sorted(globals().items()):
-        if name.startswith("test_") and callable(fn):
-            try:
-                fn()
-                print(f"PASS {name}")
-            except Exception:
-                failed.append(name)
-                print(f"FAIL {name}")
-                traceback.print_exc()
-    conn.close()
-    print(f"\n{len(failed)}/{sum(1 for k,v in globals().items() if k.startswith('test_') and callable(v))} tests failed")
-    sys.exit(1 if failed else 0)
-
+    unittest.main()

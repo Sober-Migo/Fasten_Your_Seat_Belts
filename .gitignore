@@ -3,6 +3,7 @@
 __pycache__/
 *.py[cod]
 *.db
+*.sqlite
 data/kaggle/
 .pytest_cache/
 .venv/

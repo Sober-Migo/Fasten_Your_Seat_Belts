@@ -2,6 +2,8 @@
 
 This zone turns the ML learning path into a customer-facing forecasting product. The app forecasts historical **Walmart** weekly sales by store; it does not claim to represent Summit Trail Outfitters or any other retailer.
 
+![Store Sales Outlook product interface](../site/assets/screenshots/01-sales-forecast.png)
+
 ## Project layout
 
 ```text
@@ -16,7 +18,7 @@ This zone turns the ML learning path into a customer-facing forecasting product.
 ```bash
 python 01_machine_learning/training/download_kaggle_data.py
 python 01_machine_learning/training/demand_forecasting.py
-python -m unittest discover -s 01_machine_learning/tests -v
+(cd 01_machine_learning && python -m unittest discover -s tests -v)
 PORT=7861 python app.py
 ```
 

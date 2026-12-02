@@ -1,18 +1,17 @@
 """FastAPI microservice: SQL Assistant.
 
 Endpoint:
-    POST /analyze  {"question": "How are Ahmed Magdy's sales doing?"}
+    POST /analyze  {"question": "What was the total revenue?"}
     POST /analyze  {"query": "SELECT ..."}
-    POST /run      {"query": "SELECT ..."}   # alias of the skill-driven path
 
 Behavior:
     - Inspects the SQLite schema first.
     - Enforces read-only SELECT (never writes).
     - Returns a structured summary: schema, executed query, columns, rows.
 
-The natural-language -> SQL mapping is the Hermes skill's (agent's) job. This
-service is the read-only execution backend the skill drives: given a SELECT, it
-validates and runs it, and returns results. It never writes.
+The public demo maps a bounded set of business questions to SQL. It also
+accepts validated SELECT queries from the skill and returns structured results.
+The database connection is read-only.
 """
 
 from fastapi import FastAPI, HTTPException
@@ -24,7 +23,7 @@ from .executor import get_schema, run_query
 app = FastAPI(
     title="Fasten_Your_Seat_Belts SQL Assistant",
     version="0.1.0",
-    description="Read-only SQLite SQL assistant, ready to wrap in FastAPI.",
+    description="Read-only business analytics over Kaggle Online Retail transactions.",
 )
 
 # Write-command markers: ask the service to reject anything that looks like a
@@ -39,22 +38,54 @@ _WRITE_PHRASES = (
     "create table",
 )
 
-# Service-side fallback mapping (NL -> query). The authoritative mapping lives
-# in the Hermes skill (agent). This is a self-contained stand-in so the
-# service is testable end-to-end without a model.
+# This bounded intent map supports the public demo without a generated-SQL model.
 _INTENT_QUERIES = {
-    "total sales": "SELECT SUM(o.amount) AS total_sales, COUNT(*) AS order_count FROM orders o",
-    "sales by customer": "SELECT c.name, SUM(o.amount) AS total_spent FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id ORDER BY total_spent DESC",
-    "all customers": "SELECT * FROM customers",
-    "all orders": "SELECT * FROM orders",
+    "top products": """
+        SELECT description, SUM(quantity) AS units_sold,
+               ROUND(SUM(quantity * unit_price), 2) AS revenue_gbp
+        FROM transactions
+        WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND unit_price > 0
+        GROUP BY stock_code, description
+        ORDER BY units_sold DESC
+        LIMIT 10
+    """,
+    "revenue by country": """
+        SELECT country, ROUND(SUM(quantity * unit_price), 2) AS revenue_gbp
+        FROM transactions
+        WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND unit_price > 0
+        GROUP BY country
+        ORDER BY revenue_gbp DESC
+        LIMIT 10
+    """,
+    "monthly revenue": """
+        SELECT strftime('%Y-%m', invoice_date) AS month,
+               ROUND(SUM(quantity * unit_price), 2) AS revenue_gbp
+        FROM transactions
+        WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND unit_price > 0
+        GROUP BY month
+        ORDER BY month
+    """,
+    "total revenue": """
+        SELECT ROUND(SUM(quantity * unit_price), 2) AS revenue_gbp,
+               COUNT(DISTINCT invoice_no) AS invoice_count
+        FROM transactions
+        WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND unit_price > 0
+    """,
 }
 
-# A question is matched if it contains ANY of the key phrases below.
+# Match more specific questions before generic sales/revenue questions.
 _KEY_PHRASES = {
-    "total sales": ["total", "sum", "sales performance", "revenue"],
-    "sales by customer": ["sales by customer", "customer", "spent"],
-    "all customers": ["all customers", "customers list"],
-    "all orders": ["all orders", "orders list", "list orders"],
+    "top products": [
+        "top product",
+        "top selling",
+        "top-selling",
+        "best selling",
+        "best-selling",
+        "most popular",
+    ],
+    "revenue by country": ["by country", "by countries", "country", "countries"],
+    "monthly revenue": ["monthly", "by month", "month", "trend", "over time"],
+    "total revenue": ["total revenue", "total sales", "revenue", "sales", "turnover"],
 }
 
 
@@ -68,9 +99,9 @@ def _match_intent(question: str) -> str | None:
 
 class AnalyzeRequest(BaseModel):
     question: str | None = None
-    """Natural-language question (the agent/skill resolves this to a SELECT)."""
+    """Supported retail analytics question."""
     query: str | None = None
-    """Pre-built read-only SELECT (the skill/agent hands this to the service)."""
+    """Pre-built read-only SELECT query."""
 
 
 class AnalyzeResponse(BaseModel):
@@ -121,8 +152,8 @@ def analyze(req: AnalyzeRequest):
                 status_code=400,
                 detail=(
                     "I can only answer read-only analytical questions. "
-                    "Ask about customers, orders, or sales totals (e.g. "
-                    "'total sales', 'customer', 'all orders')."
+                    "Ask about total revenue, revenue by country, top products, "
+                    "or monthly revenue."
                 ),
             )
         query = _INTENT_QUERIES[intent]

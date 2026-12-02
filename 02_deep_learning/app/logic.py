@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import importlib.util
-import os
 import sys
 from functools import cache
 from pathlib import Path
@@ -25,22 +24,15 @@ def _training():
     return module
 
 
-_SPACE_CLASSIFIER = (
-    _training().load_classifier(device="cuda")
-    if os.getenv("SPACES_ZERO_GPU") == "1"
-    else None
-)
+@cache
+def _classifier():
+    return _training().load_classifier(device="cpu")
 
 
-def classify_apparel(
-    image_path: str | None, device: str = "cpu"
-) -> tuple[str, list[list[object]]]:
+def classify_apparel(image_path: str | None) -> tuple[str, list[list[object]]]:
     if not image_path:
         return "Please upload or select a product photo first.", []
-    classifier = _SPACE_CLASSIFIER if device == "cuda" else None
-    predictions = _training().predict_image(
-        image_path, device=device, classifier=classifier
-    )
+    predictions = _training().predict_image(image_path, classifier=_classifier())
     best_label, score = predictions[0]
     summary = (
         f"### Predicted catalog category: **{best_label}** "
@@ -52,15 +44,10 @@ def classify_apparel(
     return summary, [[label, round(score, 4)] for label, score in predictions]
 
 
-def classify_apparel_labels(
-    image_path: str | None, device: str = "cpu"
-) -> tuple[str, dict[str, float]]:
+def classify_apparel_labels(image_path: str | None) -> tuple[str, dict[str, float]]:
     if not image_path:
         return "Please upload or select a product photo first.", {}
-    classifier = _SPACE_CLASSIFIER if device == "cuda" else None
-    predictions = _training().predict_image(
-        image_path, device=device, classifier=classifier
-    )
+    predictions = _training().predict_image(image_path, classifier=_classifier())
     best_label, score = predictions[0]
     summary = (
         f"### Predicted catalog category: **{best_label}** "

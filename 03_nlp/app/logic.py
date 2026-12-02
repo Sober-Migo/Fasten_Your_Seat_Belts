@@ -54,9 +54,17 @@ def _top_contributing_phrases(
     return positive, negative
 
 
-def classify_review(text: str) -> str:
+def analyze_review(text: str) -> dict[str, Any]:
     if not text or not text.strip():
-        return "Please enter a review."
+        return {
+            "sentiment": None,
+            "score": None,
+            "probabilities": {},
+            "uncertain": True,
+            "positive_signals": [],
+            "negative_signals": [],
+            "note": "Please enter a review.",
+        }
     cleaned = text.strip()
     artifact = _load_artifact()
     pipeline = artifact["model"]
@@ -65,8 +73,32 @@ def classify_review(text: str) -> str:
     index = int(probabilities.argmax())
     confidence = float(probabilities[index])
     predicted = str(classes[index])
+    positive_terms, negative_terms = _top_contributing_phrases(pipeline, cleaned)
+    return {
+        "sentiment": predicted,
+        "score": confidence,
+        "probabilities": {
+            str(label): float(probability)
+            for label, probability in zip(classes, probabilities, strict=True)
+        },
+        "uncertain": confidence < UNCERTAIN_THRESHOLD,
+        "positive_signals": positive_terms,
+        "negative_signals": negative_terms,
+        "note": (
+            "The score is not a calibrated probability. Treat it as a triage signal, "
+            "not a verdict; staff should read the original feedback."
+        ),
+    }
 
-    if confidence < UNCERTAIN_THRESHOLD:
+
+def classify_review(text: str) -> str:
+    analysis = analyze_review(text)
+    if analysis["sentiment"] is None:
+        return "Please enter a review."
+    predicted = str(analysis["sentiment"])
+    confidence = float(analysis["score"])
+
+    if analysis["uncertain"]:
         headline = (
             f"### Mixed / Uncertain sentiment — Manual Review Recommended "
             f"(lean: {predicted}, {confidence:.1%})"
@@ -74,7 +106,8 @@ def classify_review(text: str) -> str:
     else:
         headline = f"### {predicted.title()} sentiment (model score: {confidence:.1%})"
 
-    positive_terms, negative_terms = _top_contributing_phrases(pipeline, cleaned)
+    positive_terms = analysis["positive_signals"]
+    negative_terms = analysis["negative_signals"]
     signals = []
     if positive_terms:
         signals.append(f"- **Positive signals:** {', '.join(f'`{t}`' for t in positive_terms)}")
@@ -86,6 +119,6 @@ def classify_review(text: str) -> str:
         f"{headline}\n\n"
         f"{signals_block}"
         "Based on real, anonymized clothing reviews. Ratings of 3 were excluded "
-        "from training. The score is not a calibrated probability. Treat it as a "
-        "triage signal, not a verdict; staff should read the original feedback."
+        "from training. "
+        + str(analysis["note"])
     )

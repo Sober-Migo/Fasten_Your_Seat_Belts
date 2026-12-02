@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Run learning portal",
+      "label": "Run customer-facing app",
       "type": "process",
       "command": "/usr/bin/env",
       "args": [

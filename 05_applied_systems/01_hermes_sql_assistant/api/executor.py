@@ -9,6 +9,7 @@ regression suite behave identically regardless of the current working dir.
 
 import os
 import sqlite3
+from pathlib import Path
 
 _BAD_MARKERS = (
     "INSERT",
@@ -20,8 +21,8 @@ _BAD_MARKERS = (
     "REPLACE",
 )
 
-# The sample database lives under this project's database/ directory.
-_DB_RELATIVE = os.path.join("database", "sample_company.db")
+# The Kaggle-derived transaction database lives in this project's database/ directory.
+_DB_RELATIVE = os.path.join("database", "online_retail.sqlite")
 
 
 def get_project_root():
@@ -30,12 +31,13 @@ def get_project_root():
 
 
 def get_db_path():
-    """Absolute path to the sample SQLite database."""
+    """Absolute path to the Online Retail SQLite database."""
     return os.path.join(get_project_root(), _DB_RELATIVE)
 
 
 def get_connection(db_path=None):
-    return sqlite3.connect(db_path or get_db_path())
+    database_uri = Path(db_path or get_db_path()).resolve().as_uri() + "?mode=ro"
+    return sqlite3.connect(database_uri, uri=True)
 
 
 def get_schema(conn):
@@ -48,7 +50,10 @@ def get_schema(conn):
 
 def is_read_only(query):
     upper = query.upper().strip()
-    return not any(marker in upper for marker in _BAD_MARKERS)
+    statement = upper.split(maxsplit=1)
+    return len(statement) > 1 and statement[0] == "SELECT" and not any(
+        marker in upper for marker in _BAD_MARKERS
+    )
 
 
 def validate_query(conn, query):

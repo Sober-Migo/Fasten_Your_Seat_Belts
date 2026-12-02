@@ -2,6 +2,8 @@
 
 This product searches historical customer questions and answers for similar product questions. It shows the original answer and ASIN as evidence; it does not generate an answer when the data has no relevant match.
 
+![Product Q&A Finder interface](../site/assets/screenshots/04-product-qa.png)
+
 ## Project layout
 
 ```text
@@ -16,7 +18,7 @@ This product searches historical customer questions and answers for similar prod
 ```bash
 python 04_generative_ai_llms/training/download_kaggle_data.py
 python 04_generative_ai_llms/training/amazon_qa.py
-python -m unittest discover -s 04_generative_ai_llms/tests -v
+(cd 04_generative_ai_llms && python -m unittest discover -s tests -v)
 PORT=7861 python app.py
 ```
 
