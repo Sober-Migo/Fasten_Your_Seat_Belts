@@ -1,55 +1,112 @@
-# ✈ Fasten Your Seat Belts
+# Fasten Your Seat Belts
 
-> *A learning campaign in five acts — from surviving the basics to shipping production-grade AI systems.*
+[![Project tests](https://github.com/Sober-Migo/Fasten_Your_Seat_Belts/actions/workflows/project-tests.yml/badge.svg)](https://github.com/Sober-Migo/Fasten_Your_Seat_Belts/actions/workflows/project-tests.yml)
 
-**Ahmed Magdy Hassan** · AI/ML learner → applied systems engineer
+A full-stack AI/ML engineering portfolio organized around customer-facing products. Each learning zone includes a reproducible real-data training pipeline (`training/`) and a separate inference layer (`app/`); a single FastAPI + Gradio portal at [app.py](./app.py) brings all five products together with interactive examples, visualizations, and a `/health` endpoint.
+
+**Live portfolio:** [GitHub Pages](https://sober-migo.github.io/Fasten_Your_Seat_Belts/) · **Interactive demos:** [Hugging Face Space](https://huggingface.co/spaces/Sober-Migo/fasten-your-seat-belts-ai)
+
+## Portfolio Matrix
+
+| Zone | Customer Product | Real Dataset | Method | Key Engineering Highlight |
+|---|---|---|---|---|
+| 01 — Machine Learning | Weekly Sales Planning | Walmart Cleaned (421k rows) | Random Forest + Lag/Calendar Features | Chronological 8-week holdout + forecast trend chart |
+| 02 — Deep Learning | Apparel Catalog Classifier | Fashion Product Images (Small) | Custom PyTorch CNN (BatchNorm + Cosine LR) | Balanced subset extraction & sample catalog demos |
+| 03 — NLP | Customer Review Triage | Women's E-Commerce Clothing Reviews | TF-IDF + Logistic Regression | Uncertainty triage band & token-level explainability |
+| 04 — GenAI / LLMs | Product Q&A Search | Amazon Cell Phones Q&A (20k index) | Hybrid Lexical + Semantic (LSA) Retrieval | Strict evidence-only threshold (no hallucination) |
+| 05 — Applied Systems | Hermes SQL Assistant | Sample Enterprise SQLite DB | Read-Only NL-to-SQL & Query Validator | Blocks destructive SQL (`DROP`, `DELETE`, `UPDATE`) |
+
+## Architecture
 
 ```text
-Zone 01: Flight School          →  Zone 02: Deep Skies        →  Zone 03: Airwaves       →  Zone 04: The Engine Room  →  Zone 05: Open Skies
-   (ML foundations)                  (Deep Learning)                (NLP)                    (GenAI / LLMs)                (Deployed systems)
+app.py                              # Root customer-facing product portal
+01_machine_learning/
+  training/                         # Walmart data preparation and model training
+  app/                              # Weekly sales forecast product
+  tests/
+02_deep_learning/
+  training/                         # Real fashion-image subset and CNN training
+  app/                              # Apparel catalog classification product
+  tests/
+03_nlp/
+  training/                         # Real clothing-review sentiment training
+  app/                              # Review triage product
+  tests/
+04_generative_ai_llms/
+  training/                         # Real Amazon Q&A preparation
+  app/                              # Grounded product Q&A retrieval
+  tests/
+05_applied_systems/
+  01_hermes_sql_assistant/          # A separately numbered applied project
 ```
 
-Every learning item is a **mission**. Every course is a **zone**. Five zones, dozens of missions, five flagship systems. Clear a zone to open the next one. Nothing is skipped, everything is earned.
+`training/` describes how each product was built. `app/` contains the logic and trained artifacts needed by its customer UI. Raw Kaggle archives and intermediate data live under Git-ignored `data/kaggle/`. The portal is **not** nested inside `05_applied_systems/`.
 
-> 💡 **For recruiters & engineers** — the story is the wrapper, not the substance. Every mission below links to a real, graded lab or a stack traceable to a live demo. Start at [`05_applied_systems/`](./05_applied_systems/) if you just want the deployed systems.
+## Run the portal
 
----
+### One workspace environment
 
-## 🗺️ The map
+The repository is one workspace, so its active Python projects use one root `.venv`:
 
-| Zone | Territory | Source | Status |
-|------|-----------|--------|--------|
-| 01 — Flight School | [Machine Learning foundations](./01_machine_learning/) | [Coursera_Machine_Learning_Specialization](https://github.com/Sober-Migo/Coursera_Machine_Learning_Specialization) | ✈ 11 missions cleared |
-| 02 — Deep Skies | [Deep Learning](./02_deep_learning/) | [Coursera_Deep_Learning_Specialization](https://github.com/Sober-Migo/Coursera_Deep_Learning_Specialization) | ✈ 5 campaigns cleared |
-| 03 — Airwaves | [Natural Language Processing](./03_nlp/) | [NLP_Specialization](https://github.com/Sober-Migo/NLP_Specialization) | ✈ 4 campaigns cleared |
-| 04 — The Engine Room | [Generative AI & LLMs](./04_generative_ai_llms/) | [IBM_Generative_AI_Engineering_with_LLMs_Specialization](https://github.com/Sober-Migo/IBM_Generative_AI_Engineering_with_LLMs_Specialization) | ✈ 7 labs cleared |
-| 05 — Open Skies | [Applied systems](./05_applied_systems/) | RAG · PACE · HelloML · SQL Assistant · AI Portal | ✈ 5 systems deployed |
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python -m pip install --upgrade pip
+python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.3.1+cpu"
+python -m pip install -r requirements.txt
+```
 
-The full mission log (searchable index) lives in [`PROJECT_INDEX.md`](./PROJECT_INDEX.md).
+Trained model artifacts and the compact Q&A knowledge base are included, so the customer portal runs without downloading raw datasets. Downloading is only needed to reproduce training or rebuild the knowledge base.
 
----
+## Reproduce training with the real datasets
 
-## 🛰 Flagship deployments
+The following commands can take time, particularly Zone 02's image archive and CNN training. Downloads remain local and are not committed.
 
-Five systems where the story stops and the product starts.
+```bash
+python 01_machine_learning/training/download_kaggle_data.py
+python 01_machine_learning/training/demand_forecasting.py
 
-| System | What it does | Stack | Flight log |
-|--------|--------------|-------|-----------|
-| 📄 **RAG — PDF Q&A** | Ask any PDF a question and get a grounded answer with citations. | LangChain · Chroma · ONNX MiniLM · Groq · Gradio | [Repo](https://github.com/Sober-Migo/RAG) · [Live Space](https://huggingface.co/spaces/Sober-Migo/RAG) |
-| 🗣️ **PACE — Egyptian Psychiatric Speech Analytics** | Transcribe and analyze Egyptian Arabic clinical-style speech sessions. | FastAPI · Whisper · Wav2Vec2 · CAMeLBERT · Qwen · multi-GPU | [Repo](https://github.com/Sober-Migo/PACE-Egyptian_Psychiatric_Speech_Analytics) |
-| 🧾 **HelloML — Handwritten Digit OCR** | Classical ML pipeline trained end-to-end on DIDA handwritten digits. | scikit-learn · GridSearchCV · MLP · joblib | [Repo](https://github.com/Sober-Migo/HelloML) |
-| 🗄️ **Enterprise SQL Assistant** | Speak plain English, get safe read-only SQL on a live company database. | Hermes Agent skill · SQLite · Gradio · Docker | [Source](./05_applied_systems/06_hermes_sql_assistant/) |
-| 🧭 **Fasten Your Seat Belts AI Portal** | The campaign's front door: one Gradio hub joining SQL Q&A and sentiment analytics. | Gradio · SQLite · LangChain · Chroma · DistilBERT · Docker | [Source](./05_applied_systems/07_fasten_your_seat_belts_ai_portal/) · [Live Space](https://huggingface.co/spaces/Sober-Migo/fasten-your-seat-belts-ai) |
+python 02_deep_learning/training/download_kaggle_data.py
+python 02_deep_learning/training/product_image_triage.py
 
----
+python 03_nlp/training/download_kaggle_data.py
+python 03_nlp/training/review_sentiment.py
 
-## 🎮 Player log
+python 04_generative_ai_llms/training/download_kaggle_data.py
+python 04_generative_ai_llms/training/amazon_qa.py
+```
 
-**Ahmed Magdy Hassan** · Fayoum University, FCAI (2022–2026)
-[GitHub](https://github.com/Sober-Migo) · [LinkedIn](https://www.linkedin.com/in/ahmed-magdy-50808a250) · [Hugging Face](https://huggingface.co/Sober-Migo)
+Each product's exact source, license, evaluation, and limitations are in its zone README. The products use public Kaggle datasets; they do not train on generated or synthetic examples.
 
-This repo is the **catalog layer** of the journey. Full notebook sources (large assets via Git LFS) live in the dedicated course repositories linked per zone.
+### Launch and test
+
+```bash
+PORT=7861 python app.py
+```
+
+Keep the foreground terminal open while testing. In VS Code, **Terminal → Run Task → Run learning portal** starts the same root app in a visible integrated terminal. Stop that task to stop the server. Tests:
+
+```bash
+python -m unittest discover -s tests -v
+python -m unittest discover -s 01_machine_learning/tests -v
+python -m unittest discover -s 02_deep_learning/tests -v
+python -m unittest discover -s 03_nlp/tests -v
+python -m unittest discover -s 04_generative_ai_llms/tests -v
+```
+
+## Applied systems and deployment
+
+The SQL assistant lives at [05_applied_systems/01_hermes_sql_assistant/](./05_applied_systems/01_hermes_sql_assistant/). The root [Dockerfile](./Dockerfile), [Render](./render.yaml), [Railway](./railway.json), and [Fly.io](./fly.toml) configs deploy the root portal. Review each dataset's license and each model's limitations before commercial or operational use.
+
+## Learning sources
+
+| Zone | Learning focus | Course repository |
+|---|---|---|
+| 01 — Machine Learning | ML foundations | [Coursera_Machine_Learning_Specialization](https://github.com/Sober-Migo/Coursera_Machine_Learning_Specialization) |
+| 02 — Deep Learning | Neural networks and computer vision | [Coursera_Deep_Learning_Specialization](https://github.com/Sober-Migo/Coursera_Deep_Learning_Specialization) |
+| 03 — NLP | Classification, sequence models, and attention | [NLP_Specialization](https://github.com/Sober-Migo/NLP_Specialization) |
+| 04 — Generative AI / LLMs | Transformers, fine-tuning, and retrieval | [IBM GenAI Engineering with LLMs](https://github.com/Sober-Migo/IBM_Generative_AI_Engineering_with_LLMs_Specialization) |
 
 ## License
 
-MIT (catalog + mission logs). Course materials remain under their original Coursera / DeepLearning.AI / IBM terms.
+The repository's portfolio code is MIT-licensed. Dataset licenses and source terms remain with their respective dataset pages.

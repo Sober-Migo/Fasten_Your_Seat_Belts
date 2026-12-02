@@ -1,0 +1,50 @@
+name: Project tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  portfolio-products:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install CPU PyTorch
+        run: python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.3.1+cpu"
+      - name: Install project dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Test root product portal
+        run: python -m unittest discover -s tests -v
+      - name: Test Walmart forecasting
+        working-directory: 01_machine_learning
+        run: python -m unittest discover -s tests -v
+      - name: Test apparel classifier
+        working-directory: 02_deep_learning
+        run: python -m unittest discover -s tests -v
+      - name: Test review sentiment
+        working-directory: 03_nlp
+        run: python -m unittest discover -s tests -v
+      - name: Test product Q&A search
+        working-directory: 04_generative_ai_llms
+        run: python -m unittest discover -s tests -v
+
+  sql-assistant:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install API dependencies
+        working-directory: 05_applied_systems/01_hermes_sql_assistant
+        run: python -m pip install -r requirements-api.txt
+      - name: Build sample database
+        working-directory: 05_applied_systems/01_hermes_sql_assistant
+        run: python database/setup_db.py
+      - name: Run SQL regression tests
+        working-directory: 05_applied_systems/01_hermes_sql_assistant
+        run: python tests/test_queries.py

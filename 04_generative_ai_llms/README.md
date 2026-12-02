@@ -1,38 +1,31 @@
-# 🔥 Zone 04 — The Engine Room
+# Zone 04 — Product Q&A Search
 
-> **Mission:** *"Where transformers stop being a library and start being architecture."*
-> Seven labs building a transformer from attention matrices up, then teaching it to follow instructions, judge its own answers, and finally build fields of knowledge.
+This product searches historical customer questions and answers for similar product questions. It shows the original answer and ASIN as evidence; it does not generate an answer when the data has no relevant match.
 
-**Specialization:** IBM Generative AI Engineering with LLMs
-**Source:** [IBM_Generative_AI_Engineering_with_LLMs_Specialization](https://github.com/Sober-Migo/IBM_Generative_AI_Engineering_with_LLMs_Specialization)
-**Status:** ✅ Zone cleared — 7/7 labs
+## Project layout
 
----
+```text
+04_generative_ai_llms/
+├── training/       # Kaggle download, safe record parsing, compact knowledge base
+├── app/            # Customer-facing TF-IDF retrieval over the knowledge base
+└── tests/          # Source parsing, retrieval, and no-match tests
+```
 
-## 🎯 Lab log
+## Run from the repository root
 
-| Lab | Theme | Key experiments |
-|-----|-------|-----------------|
-| **C01 — Fuel & Ignition** | Architecture & data preparation | Tokenization from scratch · NLP data loaders · exploring GenAI libraries |
-| **C03 — Metalwork** | Language modeling with transformers | **Boss: build a transformer from scratch.** Attention mechanism, positional encoding, GPT-like causal decoder, Baby BERT encoder |
-| **C04 — Precision Tuning** | Fine-tuning transformers | HF model loading & inference · fine-tuning with PyTorch/HF · adapters · **LoRA** · **QLoRA** |
-| **C05 — The Conscience (RLHF)** | Advanced fine-tuning | Instruction fine-tuning · reward modeling · **PPOTrainer** · DPO |
-| **C06 — Retrieval & Agency** | RAG + LangChain agents | LangChain fundamentals · RAG w/ Hugging Face & PyTorch · weather agent · document QA |
-| **C07 — Capstone Track** | Full RAG application | Document loaders → text-splitter → embeddings → vector store → retriever → grounded answers |
+```bash
+python 04_generative_ai_llms/training/download_kaggle_data.py
+python 04_generative_ai_llms/training/amazon_qa.py
+python -m unittest discover -s 04_generative_ai_llms/tests -v
+PORT=7861 python app.py
+```
 
----
+The preparation step writes a deterministic, compressed 20,000-record sample to `04_generative_ai_llms/app/artifacts/product_qa.csv.gz`, which is included for app use. Raw data stays in ignored `data/kaggle/`.
 
-## ⚔️ Master boss — *"Keep the generation grounded"*
+## Data and method
 
-The hardest enemy here was not the model, but **its fluent hallucination**. A transformer that confidently invents citations is worse than useless. The turning point: building a pipeline that only allows answers *grounded in retrieved chunks*.
-
-**The war ended here. And the peace treaty went live:**
-→ 📄 [**RAG — PDF Q&A**](../05_applied_systems/#rag--pdf-question-answering) reimplements this capstone without Watsonx — Groq + local ONNX embeddings + Gradio — and is deployed at [HF Space Sober-Migo/RAG](https://huggingface.co/spaces/Sober-Migo/RAG).
-
----
-
-## 🔓 Unlocks
-
-Transformer internals · tokenization · GPT/BERT architectures · LoRA & QLoRA fine-tuning · RLHF (reward modeling, PPO, DPO) · LangChain · RAG pipelines · AI agents
-
-**→ Unlocks [Zone 05 — Open Skies](../05_applied_systems/) — where the campaign becomes product.**
+- **Source:** [Amazon Top Cell Phones and Accessories Q&A](https://www.kaggle.com/datasets/validmodel/amazon-top-cell-phones-and-accessories-qa), Kaggle dataset version 28.
+- **License:** CC0: Public Domain (per the Kaggle dataset page).
+- **Data:** 85,865 real product Q&A records. Input lines use Python-dictionary syntax and are parsed with `ast.literal_eval`, never `eval`.
+- **Method:** hybrid word/phrase TF-IDF, character n-grams, and latent semantic analysis (LSA) retrieval. Character similarity is gated on lexical overlap, and low-relevance queries return an explicit no-match message. Select `lexical` mode to use word/phrase TF-IDF only.
+- **Use:** answers are historical community responses, not verified manufacturer specifications. Confirm important product details with the seller.

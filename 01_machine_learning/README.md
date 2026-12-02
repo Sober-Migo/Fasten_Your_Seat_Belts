@@ -1,40 +1,32 @@
-# 🛫 Zone 01 — Flight School
+# Zone 01 — Weekly Store Sales Planning
 
-> **Mission:** *"A model that draws a straight line through chaos."*
-> Your first hours in the cockpit. Eleven graded missions: learn to see patterns in numbers, teach a machine to follow them, and discover that most failures are not about the code but about the plan.
+This zone turns the ML learning path into a customer-facing forecasting product. The app forecasts historical **Walmart** weekly sales by store; it does not claim to represent Summit Trail Outfitters or any other retailer.
 
-**Specialization:** Machine Learning (Stanford Online / DeepLearning.AI)
-**Source:** [Coursera_Machine_Learning_Specialization](https://github.com/Sober-Migo/Coursera_Machine_Learning_Specialization)
-**Status:** ✅ Zone cleared — 11/11 missions
+## Project layout
 
----
+```text
+01_machine_learning/
+├── training/       # Kaggle download, feature engineering, evaluation, model fit
+├── app/            # Customer-facing forecast logic and generated model artifact
+└── tests/          # Focused data and forecasting tests
+```
 
-## 🎯 Mission log
+## Run from the repository root
 
-| # | Mission | Skill unlocked | Notebook |
-|---|---------|----------------|----------|
-| 1 | **The First Descent** — draw a fit line through housing prices | Linear regression · gradient descent | `C01.../week2/C1W2A1/C1_W2_Linear_Regression.ipynb` |
-| 2 | **Edge of a Decision** — predict pass/fail from a score | Logistic regression · classification boundary | `C01.../week3/C1W3A1/C1_W3_Logistic_Regression.ipynb` |
-| 3 | **Inside the Machine** — build a neuron by hand, no magic boxes | Forward propagation · layers | `C02.../week1/C2W1A1/C2_W1_Assignment.ipynb` |
-| 4 | **Many Doors** — one answer among many choices | Softmax · multiclass classification | `C02.../week2/C2W2A1/C2_W2_Assignment.ipynb` |
-| 5 | **The Pilot's Checklist** — what to do when the model fails | Bias/variance · error analysis · data splits | `C02.../week3/C2W3A1/C2_W3_Assignment.ipynb` |
-| 6 | **Branching Paths** — decisions that split into trees | Decision trees · entropy | `C02.../week4/C2W4A1/C2_W4_Decision_Tree_with_Markdown.ipynb` |
-| 7 | **Finding the Flock** — when the data groups itself | K-Means · clustering | `C03.../C3W1A1/C3_W1_KMeans_Assignment.ipynb` |
-| 8 | **The Outlier** — spot what doesn't belong | Anomaly detection · Gaussian models | `C03.../C3W1A2/C3_W1_Anomaly_Detection.ipynb` |
-| 9 | **Taste Makers** — suggest what a user wants next | Collaborative filtering · recommender systems | `C03.../C3W2A1/C3_W2_Collaborative_RecSys_Assignment.ipynb` |
-| 10 | **Memory Palace** — recommendations that learn from raw interactions | Neural collaborative filtering | `C03.../C3W2A2/C3_W2_RecSysNN_Assignment.ipynb` |
-| 11 | **Long Game** — learn a policy, not just a prediction | Reinforcement learning basics | `C03.../C3W3A1/C3_W3_A1_Assignment.ipynb` |
+```bash
+python 01_machine_learning/training/download_kaggle_data.py
+python 01_machine_learning/training/demand_forecasting.py
+python -m unittest discover -s 01_machine_learning/tests -v
+PORT=7861 python app.py
+```
 
----
+The root portal is at [app.py](../app.py). The trained model is included at `01_machine_learning/app/artifacts/weekly_sales.joblib`, so the customer app does not need the raw download. Re-running training writes the updated model there; downloaded source data remains under the ignored `data/kaggle/` directory.
 
-## ⚔️ Boss fight — *"The Pilot's Checklist"*
+## Data and method
 
-The hardest lesson of Flight School was not a formula: **a model that fails is usually a plan that failed.** Choosing what to measure, which slice of data to trust, and what to ignore beats squeezing 0.3% more out of an optimizer. That habit carried through every zone after this one.
-
----
-
-## 🔓 Teaches you
-
-Linear & logistic regression · gradient descent · feature scaling · regularization · neural nets (NumPy/TF) · decision trees · K-means · anomaly detection · recommender systems · RL basics
-
-**→ Unlocks [Zone 02 — Deep Skies](../02_deep_learning/)**
+- **Source:** [Walmart Cleaned Data](https://www.kaggle.com/datasets/ujjwalchowdhury/walmartcleaned), Kaggle dataset version 1.
+- **License:** CC0: Public Domain (per the Kaggle dataset page).
+- **Data:** 421,570 department/store/week rows. Department rows are aggregated into store-week sales totals before modeling.
+- **Model:** Random forest with calendar, holiday, and lagged-sales features; an 8-week recursive holdout compared with a last-observed-value baseline.
+- **Example run:** 8-week holdout MAE **39,468.59** versus **68,165.85** for the last-value baseline, in the dataset's sales-value measure. This is one historical split, not a future-performance guarantee.
+- **Use:** a planning signal only. Check the per-store holdout metrics, recent operational changes, and inventory context before acting.

@@ -1,36 +1,31 @@
-# 🌩️ Zone 02 — Deep Skies
+# Zone 02 — Apparel Catalog Classifier
 
-> **Mission:** *"Go deeper than the eye can see."*
-> Five campaigns where networks stop being a mysterious black box and start being a machine you can build, tune, and debug. You will teach a network to see images, a detector to find objects, and a model to translate languages.
+This customer-facing product assigns one of six catalog categories to an uploaded apparel photo. It is not a damage, quality, or safety inspector.
 
-**Specialization:** Deep Learning (DeepLearning.AI / Andrew Ng)
-**Source:** [Coursera_Deep_Learning_Specialization](https://github.com/Sober-Migo/Coursera_Deep_Learning_Specialization)
-**Status:** ✅ Zone cleared — 5/5 campaigns
+## Project layout
 
----
+```text
+02_deep_learning/
+├── training/       # Kaggle download, balanced image subset, CNN training
+├── app/            # Image prediction logic and generated model artifact
+└── tests/          # Image loading, labels, and inference tests
+```
 
-## 🎯 Campaign log
+## Run from the repository root
 
-| Campaign | Theme | Key encounters |
-|----------|-------|----------------|
-| **C1 — The First Descent to Deep** | Logistic regression → deep nets | **Boss:** Build a deep network from scratch. Binary classification, planar data, DNN applications. |
-| **C2 — Tuning the Engine** | Optimization & regularization | **Boss:** Beat overfitting with init, regularization, gradient checking, and better optimizers. TensorFlow workflow debut. |
-| **C3 — The Strategist** | ML project strategy | **Boss:** A 1-hour case-study gauntlet: orthogonalization, bias/variance, error analysis, data distribution shifts. |
-| **C4 — The Eye** | Convolutional neural networks · vision | **Boss:** ResNet. Then object detection with **YOLO**, face recognition, neural style transfer. |
-| **C5 — Memory** | Sequence models · language intro | **Boss:** Neural machine translation. Plus LSTM char-level LM, jazz improvisation, Emojify, trigger word detection. |
+```bash
+python 02_deep_learning/training/download_kaggle_data.py
+python 02_deep_learning/training/product_image_triage.py
+python -m unittest discover -s 02_deep_learning/tests -v
+PORT=7861 python app.py
+```
 
----
+The Kaggle archive is large. Training extracts only a balanced subset to the ignored `data/kaggle/fashion-product-subset/`; the trained CPU model is included at `02_deep_learning/app/artifacts/apparel_classifier.pt`. The root customer app can run without downloading the full archive.
 
-## ⚔️ Master boss — *"The Eye"*
+## Data and method
 
-The moment a network learned to see was the first time the work felt like building an intelligence rather than tuning a formula. ResNet skipped its own layers to win; YOLO redefined detection speed; style transfer proved networks learn representation, not just answers.
-
----
-
-## 🔓 Unlocks
-
-Backprop · CNNs · ResNets · detection (YOLO) · face verification · RNNs/LSTMs · word embeddings · attention intro · TensorFlow / Keras workflows
-
-**→ Unlocks [Zone 03 — Airwaves](../03_nlp/)**
-
-> 📝 Full notebooks and assets (Git LFS) in the [source repository](https://github.com/Sober-Migo/Coursera_Deep_Learning_Specialization) folders `C1`–`C5`.
+- **Source:** [Fashion Product Images (Small)](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small), Kaggle dataset version 1.
+- **License:** MIT (per the Kaggle dataset page).
+- **Data:** real catalog images and article-type labels; the default run uses up to 180 photos from each of six categories.
+- **Model:** a 4-block PyTorch CNN with BatchNorm, Dropout, and CosineAnnealingLR trained for 15 epochs, with a held-out validation split. The current balanced-sample run reached **87.0%** validation accuracy (up from a 54.6% 3-layer baseline); verify the predicted category manually.
+- **Use:** predictions are category suggestions. Confirm catalog labels before publishing; do not use the model to reject or assess products.

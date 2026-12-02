@@ -1,3 +1,0 @@
-fastapi
-uvicorn[standard]
-gradio>=4.0

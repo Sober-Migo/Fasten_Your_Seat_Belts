@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101a22">
+    <meta
+      name="description"
+      content="Five applied AI and data products built with real datasets, measurable evaluation, and clear limitations."
+    >
+    <title>Fasten Your Seat Belts — Applied AI Portfolio</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Fasten Your Seat Belts home">
+        <span class="brand-mark" aria-hidden="true">FY</span>
+        <span>Fasten Your Seat Belts</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#projects">Projects</a>
+        <a href="#approach">Approach</a>
+        <a href="#about">About</a>
+        <a
+          class="nav-cta"
+          href="https://huggingface.co/spaces/Sober-Migo/fasten-your-seat-belts-ai"
+          target="_blank"
+          rel="noreferrer"
+        >Open live demos <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="status-dot"></span> Applied AI · Five product systems</p>
+          <h1 id="hero-title">From real-world data to useful decisions.</h1>
+          <p class="hero-lede">
+            A portfolio of customer-facing AI products, each with a reproducible
+            training path, a separate inference app, and honest evaluation.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#projects">Explore the projects <span aria-hidden="true">↓</span></a>
+            <a
+              class="button button-secondary"
+              href="https://github.com/Sober-Migo/Fasten_Your_Seat_Belts"
+              target="_blank"
+              rel="noreferrer"
+            >View source on GitHub <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="hero-note">Four products use public Kaggle datasets. The applied SQL demo uses clearly labelled sample data.</p>
+        </div>
+        <aside class="hero-panel" aria-label="Portfolio summary">
+          <div class="panel-topline">
+            <span>PORTFOLIO SNAPSHOT</span>
+            <span class="panel-indicator">LIVE WORK</span>
+          </div>
+          <div class="panel-number">05</div>
+          <p class="panel-title">Products, not notebook-only demos</p>
+          <div class="panel-rule"></div>
+          <div class="panel-row"><span>Real-data applications</span><strong>04</strong></div>
+          <div class="panel-row"><span>Applied systems projects</span><strong>01</strong></div>
+          <div class="panel-row"><span>Training / app separation</span><strong>Yes</strong></div>
+          <div class="panel-footer">
+            <span class="panel-spark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span>Built to learn by shipping</span>
+          </div>
+        </aside>
+        <div class="hero-bottom" aria-hidden="true">
+          <span>SCROLL TO EXPLORE</span>
+          <span class="scroll-line"></span>
+        </div>
+      </section>
+
+      <section class="intro section-wrap" aria-label="Portfolio principles">
+        <p class="intro-label">THE IDEA</p>
+        <p class="intro-copy">
+          Learning becomes durable when it solves a real problem. Each zone turns
+          its core skill into a product someone can try, inspect, and evaluate.
+        </p>
+        <div class="intro-tags" aria-label="Portfolio principles">
+          <span>Real data</span>
+          <span>Measurable results</span>
+          <span>Clear limits</span>
+        </div>
+      </section>
+
+      <section class="projects section-wrap" id="projects" aria-labelledby="projects-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow eyebrow-dark">THE PORTFOLIO</p>
+            <h2 id="projects-title">Five products. Five different problems.</h2>
+          </div>
+          <p class="section-aside">Select a project to inspect its data, method, result, and intended use.</p>
+        </div>
+
+        <div class="project-grid">
+          <article class="project-card project-card-featured">
+            <div class="card-heading">
+              <span class="project-number">01</span>
+              <span class="project-type">MACHINE LEARNING</span>
+              <span class="card-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h3>Weekly Sales Planning</h3>
+            <p class="project-summary">
+              Forecast weekly sales for a selected Walmart store to support
+              short-term planning.
+            </p>
+            <div class="metric-block">
+              <strong>39,468.59</strong>
+              <span>8-week holdout MAE · versus 68,165.85 for a last-value baseline</span>
+            </div>
+            <div class="card-meta">
+              <span><a href="https://www.kaggle.com/datasets/ujjwalchowdhury/walmartcleaned" target="_blank" rel="noreferrer">Walmart Cleaned</a> · 421k source rows</span>
+              <span>Random forest · lag + calendar features</span>
+            </div>
+            <p class="limitation">Historical Walmart performance is not a forecast for another retailer.</p>
+            <div class="card-links">
+              <a href="https://github.com/Sober-Migo/Fasten_Your_Seat_Belts/tree/main/01_machine_learning">Project details <span aria-hidden="true">→</span></a>
+              <a href="https://huggingface.co/spaces/Sober-Migo/fasten-your-seat-belts-ai" target="_blank" rel="noreferrer">Try the demo <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <div class="card-heading">
+              <span class="project-number">02</span>
+              <span class="project-type">DEEP LEARNING</span>
+              <span class="card-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h3>Apparel Catalog Classifier</h3>
+            <p class="project-summary">
+              Suggest one of six catalog categories from a product photograph.
+            </p>
+            <div class="metric-block">
+              <strong>87.0%</strong>
+              <span>Validation accuracy · balanced sample of up to 1,080 images</span>
+            </div>
+            <div class="card-meta">
+              <span><a href="https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small" target="_blank" rel="noreferrer">Fashion Product Images (Small)</a></span>
+              <span>PyTorch CNN · 4 convolution blocks</span>
+            </div>
+            <p class="limitation">Category tagging only—not damage, quality, authenticity, or safety inspection.</p>
+            <div class="card-links">
+              <a href="https://github.com/Sober-Migo/Fasten_Your_Seat_Belts/tree/main/02_deep_learning">Project details <span aria-hidden="true">→</span></a>
+              <a href="https://huggingface.co/spaces/Sober-Migo/fasten-your-seat-belts-ai" target="_blank" rel="noreferrer">Try the demo <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <div class="card-heading">
+              <span class="project-number">03</span>
+              <span class="project-type">NATURAL LANGUAGE</span>
+              <span class="card-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h3>Customer Review Triage</h3>
+            <p class="project-summary">
+              Prioritize real clothing reviews with a positive / negative
+              sentiment estimate and uncertainty guidance.
+            </p>
+            <div class="metric-block">
+              <strong>91.8%</strong>
+              <span>Holdout accuracy · 0.830 macro F1 · 82.9% negative recall</span>
+            </div>
+            <div class="card-meta">
+              <span><a href="https://www.kaggle.com/datasets/nicapotato/womens-ecommerce-clothing-reviews" target="_blank" rel="noreferrer">Women's E-Commerce Clothing Reviews</a></span>
+              <span>TF-IDF · logistic regression</span>
+            </div>
+            <p class="limitation">Scores are not calibrated probabilities. Staff should review the original feedback.</p>
+            <div class="card-links">
+              <a href="https://github.com/Sober-Migo/Fasten_Your_Seat_Belts/tree/main/03_nlp">Project details <span aria-hidden="true">→</span></a>
+              <a href="https://huggingface.co/spaces/Sober-Migo/fasten-your-seat-belts-ai" target="_blank" rel="noreferrer">Try the demo <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <div class="card-heading">
+              <span class="project-number">04</span>
+              <span class="project-type">GENERATIVE AI · RETRIEVAL</span>
+              <span class="card-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h3>Product Q&amp;A Search</h3>
+            <p class="project-summary">
+              Find similar answered product questions and surface the original
+              community response as evidence.
+            </p>
+            <div class="metric-block">
+              <strong>20,000</strong>
+              <span>Indexed Q&amp;A records · sampled from 85,865 source records</span>
+            </div>
+            <div class="card-meta">
+              <span><a href="https://www.kaggle.com/datasets/validmodel/amazon-top-cell-phones-and-accessories-qa" target="_blank" rel="noreferrer">Amazon Cell Phones &amp; Accessories Q&amp;A</a></span>
+              <span>Lexical + character + latent-semantic retrieval</span>
+            </div>
+            <p class="limitation">No generated answer when evidence is weak; historical answers are not manufacturer specifications.</p>
+            <div class="card-links">
+              <a href="https://github.com/Sober-Migo/Fasten_Your_Seat_Belts/tree/main/04_generative_ai_llms">Project details <span aria-hidden="true">→</span></a>
+              <a href="https://huggingface.co/spaces/Sober-Migo/fasten-your-seat-belts-ai" target="_blank" rel="noreferrer">Try the demo <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+
+          <article class="project-card project-card-systems">
+            <div class="card-heading">
+              <span class="project-number">05</span>
+              <span class="project-type">APPLIED SYSTEMS</span>
+              <span class="card-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h3>Hermes SQL Assistant</h3>
+            <p class="project-summary">
+              Explore a small SQLite business schema using plain-English
+              questions or guarded, read-only SQL.
+            </p>
+            <div class="metric-block">
+              <strong>Read-only</strong>
+              <span>SELECT queries only · safety regression tests included</span>
+            </div>
+            <div class="card-meta">
+              <span>Sample SQLite customers + orders</span>
+              <span>Query validation · Gradio + FastAPI</span>
+            </div>
+            <p class="limitation">The bundled database is a demonstration fixture, not real enterprise data.</p>
+            <div class="card-links">
+              <a href="https://github.com/Sober-Migo/Fasten_Your_Seat_Belts/tree/main/05_applied_systems/01_hermes_sql_assistant">Project details <span aria-hidden="true">→</span></a>
+              <a href="https://huggingface.co/spaces/Sober-Migo/fasten-your-seat-belts-ai" target="_blank" rel="noreferrer">Try the demo <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+        </div>
+        <p class="metrics-note">
+          Reported metrics are from the documented validation or holdout splits in
+          each project README. They are not guarantees of future or production performance.
+        </p>
+      </section>
+
+      <section class="approach" id="approach" aria-labelledby="approach-title">
+        <div class="section-wrap approach-inner">
+          <div class="approach-copy">
+            <p class="eyebrow">HOW THE WORK IS BUILT</p>
+            <h2 id="approach-title">A product lifecycle, not a collection of notebooks.</h2>
+            <p>
+              Each data product keeps dataset preparation and model training
+              separate from the customer-facing inference code. That makes the
+              result easier to reproduce, test, and explain.
+            </p>
+          </div>
+          <ol class="lifecycle">
+            <li><span>01</span><div><strong>Source</strong><small>Public data, provenance, and license reviewed</small></div></li>
+            <li><span>02</span><div><strong>Train</strong><small>Reproducible pipeline with a documented evaluation split</small></div></li>
+            <li><span>03</span><div><strong>Serve</strong><small>Separate app logic with included, versioned artifacts</small></div></li>
+            <li><span>04</span><div><strong>Explain</strong><small>Limitations and decision boundaries visible to users</small></div></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="about section-wrap" id="about" aria-labelledby="about-title">
+        <div>
+          <p class="eyebrow eyebrow-dark">ABOUT THE PORTFOLIO</p>
+          <h2 id="about-title">Built to keep learning moving forward.</h2>
+        </div>
+        <div class="about-copy">
+          <p>
+            Fasten Your Seat Belts connects machine learning, deep learning,
+            NLP, retrieval, and applied systems into one coherent engineering
+            journey. The goal is to make the work inspectable—not to imply these
+            models are production-ready for decisions without human review.
+          </p>
+          <a class="text-link" href="https://github.com/Sober-Migo/Fasten_Your_Seat_Belts" target="_blank" rel="noreferrer">
+            Explore the repository <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand brand-footer" href="#top">
+        <span class="brand-mark" aria-hidden="true">FY</span>
+        <span>Fasten Your Seat Belts</span>
+      </a>
+      <p>Real data. Reproducible work. Clear limits.</p>
+      <span class="footer-year">© <span id="year">2026</span></span>
+    </footer>
+  </body>
+</html>

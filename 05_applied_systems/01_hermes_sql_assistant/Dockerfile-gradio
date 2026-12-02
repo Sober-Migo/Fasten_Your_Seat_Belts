@@ -1,0 +1,14 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
+
+COPY app/gradio_ui.py /app/gradio_ui.py
+COPY database /app/database
+COPY skills /app/skills
+
+EXPOSE 7860
+
+CMD ["sh", "-c", "python /app/database/setup_db.py && SQL_DB_PATH=/app/database/sample_company.db python /app/gradio_ui.py"]

@@ -1,0 +1,12 @@
+# Docker compose for the FastAPI SQL Assistant
+
+services:
+  sql-assistant:
+    build: .
+    container_name: sql-assistant
+    ports:
+      - "8000:8000"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8000
+    restart: unless-stopped
