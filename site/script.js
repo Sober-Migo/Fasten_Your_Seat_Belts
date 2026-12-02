@@ -525,7 +525,7 @@ $("#sql-form").addEventListener("submit", async (event) => {
   const button = $("button[type='submit']", form);
   const output = $("#sql-output");
   setButtonBusy(button, true, "Analyzing…");
-  setOutputLoading(output, "Checking the question and reading the sample database…");
+  setOutputLoading(output, "Checking the question and reading Kaggle Online Retail transactions…");
   try {
     const result = await apiRequest("/api/v1/sql/analyze", {
       method: "POST",
@@ -542,7 +542,7 @@ $("#sql-form").addEventListener("submit", async (event) => {
 });
 
 async function checkApiAndLoadStores() {
-  setApiStatus("loading", "Waking product API", "The free Render service may take up to a minute to start.");
+  setApiStatus("loading", "Waking product API", "The free Hugging Face Space may need a moment to resume.");
   try {
     await apiRequest("/health");
     setApiStatus("online", "Product API online", "Five product endpoints are ready.");

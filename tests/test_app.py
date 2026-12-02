@@ -1,9 +1,12 @@
+from io import BytesIO
+from pathlib import Path
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
 import pandas as pd
 from fastapi.testclient import TestClient
+from PIL import Image
 
 import app
 
@@ -130,6 +133,28 @@ class ProductApiTests(unittest.TestCase):
             files={"image": ("notes.txt", b"not an image", "text/plain")},
         )
         self.assertEqual(response.status_code, 415)
+
+    def test_apparel_api_classifies_a_valid_image_on_cpu(self):
+        image_file = BytesIO()
+        Image.new("RGB", (4, 4), (30, 120, 200)).save(image_file, format="PNG")
+        image_bytes = image_file.getvalue()
+
+        def classify(image_path, device):
+            self.assertTrue(Path(image_path).is_file())
+            self.assertEqual(Path(image_path).read_bytes(), image_bytes)
+            self.assertEqual(device, "cpu")
+            return "Category suggestion.", {"Tshirts": 0.9, "Shirts": 0.1}
+
+        product = SimpleNamespace(classify_apparel_labels=classify)
+        with patch.object(app, "_apparel_product", return_value=product):
+            response = self.client.post(
+                "/api/v1/apparel",
+                files={"image": ("catalog.png", image_bytes, "image/png")},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["category"], "Tshirts")
+        self.assertEqual(len(response.json()["predictions"]), 2)
 
     def test_sql_api_is_mounted(self):
         response = self.client.get("/api/v1/sql/health")

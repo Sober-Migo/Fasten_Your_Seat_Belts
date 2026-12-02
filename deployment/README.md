@@ -1,45 +1,44 @@
 # Deployment
 
-## Customer-facing application
+## Hosted product studio
 
-- **Frontend:** [GitHub Pages](https://sober-migo.github.io/Fasten_Your_Seat_Belts/)
-  is live. The workflow at `.github/workflows/deploy-portfolio.yml` publishes
-  the custom `site/` frontend when changes are pushed to `main`.
-- **Inference API:** `app.py` is a FastAPI service. `render.yaml` configures a
-  free Render web service, but that service has not yet been created. Connect
-  this repository to Render and deploy the blueprint to publish the API. No
-  paid Render service is configured.
-- **Local:** FastAPI also serves the static frontend, so one process runs both
-  parts at `http://localhost:7861/`.
+- **Customer interface and API:** the existing public
+  [Hugging Face Space](https://huggingface.co/spaces/Sober-Migo/fasten-your-seat-belts-ai)
+  serves the custom `site/` frontend and the FastAPI product endpoints. Gradio
+  is mounted only as the Space SDK runtime shell; the customer interface is not
+  a Gradio UI.
+- **GitHub Pages:** the current Pages site remains on its previous release.
+  Changes on this branch are not published to `main` or Pages.
+- **Render:** `render.yaml` remains from the earlier deployment exploration.
+  No Render service was created.
 
-The GitHub Pages frontend uses the Render API URL in `site/config.js`. Set
-`CORS_ORIGINS` on the API service to include
-`https://sober-migo.github.io`. Render's free service can sleep while idle and
-has limited memory and CPU; the first request may take longer after inactivity.
-The lightweight product-Q&A demo uses lexical TF-IDF retrieval to fit that
-resource tier. The full hybrid retrieval pipeline remains available in the
-project's Python logic and tests.
+The Space can sleep while idle, so its first request after a pause may take
+longer. Apparel image classification uses a short ZeroGPU task; the other API
+endpoints run on CPU. ZeroGPU availability and quotas depend on Hugging Face's
+free-tier limits.
 
 ## Run locally
 
-From the repository root, activate the workspace `.venv`, install
-`requirements.txt`, and start the API:
+From the repository root, activate `.venv`, install `requirements.txt`, and
+start the API:
 
 ```bash
 PORT=7861 python app.py
 ```
 
-Open `http://localhost:7861/`. The demo SQLite database is generated
-automatically if it is missing. Raw Kaggle archives are not required to run the
-customer-facing applications.
+Open `http://localhost:7861/`. The Online Retail SQLite database is generated
+automatically from the bundled CC0 Kaggle archive if it is missing.
 
-## Deploy the backend
+## Hugging Face Space files
 
-In Render, create a new Blueprint from this repository and apply `render.yaml`.
-It creates a **free** Docker web service with `/health` as its health check.
-After Render assigns the service URL, update `site/config.js` if the hostname
-differs from `https://fasten-your-seat-belts-api.onrender.com`, then push the
-change to publish the frontend.
+The Space uses the Gradio SDK on Python 3.12. Its Space-specific dependency list
+is in [`hf-space/requirements.txt`](hf-space/requirements.txt); it intentionally
+does not pin Torch, because the ZeroGPU runtime supplies a compatible build.
+The Space card template is [`hf-space/README.md`](hf-space/README.md).
+
+When updating the Space, publish the current API, static frontend, product
+inference modules/artifacts, SQL API, and Online Retail archive. Do not upload
+the local virtual environment, raw training datasets, or credentials.
 
 ## Data boundaries
 

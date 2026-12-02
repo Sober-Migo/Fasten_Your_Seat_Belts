@@ -14,6 +14,10 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
+ZERO_GPU_ENABLED = os.getenv("SPACES_ZERO_GPU") == "1"
+if ZERO_GPU_ENABLED:
+    import spaces
+
 import uvicorn
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
@@ -47,6 +51,23 @@ def _forecast_training() -> ModuleType:
         "seatbelts_demand_training",
         "01_machine_learning/training/demand_forecasting.py",
     )
+
+
+@cache
+def _apparel_product() -> ModuleType:
+    return _load_module("seatbelts_apparel_product", "02_deep_learning/app/logic.py")
+
+
+if ZERO_GPU_ENABLED:
+    _apparel_product().load_classifier(device="cuda")
+
+    @spaces.GPU(duration=10)
+    def _classify_apparel_image(image_path: str) -> tuple[str, dict[str, float]]:
+        return _apparel_product().classify_apparel_labels(image_path, device="cuda")
+else:
+
+    def _classify_apparel_image(image_path: str) -> tuple[str, dict[str, float]]:
+        return _apparel_product().classify_apparel_labels(image_path, device="cpu")
 
 
 @cache
@@ -197,13 +218,10 @@ async def classify_apparel(
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
         raise HTTPException(status_code=422, detail="The uploaded image is invalid.") from exc
 
-    product = _load_module("seatbelts_apparel_product", "02_deep_learning/app/logic.py")
     with tempfile.TemporaryDirectory(prefix="seatbelts-upload-") as directory:
         image_path = Path(directory) / "product-image"
         image_path.write_bytes(content)
-        _, scores = await run_in_threadpool(
-            product.classify_apparel_labels, str(image_path)
-        )
+        _, scores = await run_in_threadpool(_classify_apparel_image, str(image_path))
     if not scores:
         raise HTTPException(status_code=422, detail="The image could not be classified.")
     predictions = [
@@ -245,12 +263,24 @@ def search_product_questions(request: ProductQuestionRequest) -> dict[str, objec
 
 
 app.mount("/api/v1/sql", _sql_api(), name="hermes-sql-api")
+
+if os.getenv("SPACE_ID"):
+    import gradio as gr
+
+    with gr.Blocks(title="Fasten Your Seat Belts API") as backend_status:
+        gr.Markdown(
+            "The customer-facing product studio is served from this Space's "
+            "custom frontend. The FastAPI endpoints power its five demos."
+        )
+    app = gr.mount_gradio_app(app, backend_status, path="/_backend")
+
 app.mount("/", StaticFiles(directory=SITE_DIR, html=True), name="portfolio-frontend")
 
 
 if __name__ == "__main__":
+    default_port = "7860" if os.getenv("SPACE_ID") else "7861"
     uvicorn.run(
         app,
         host="0.0.0.0",
-        port=int(os.getenv("PORT", "7861")),
+        port=int(os.getenv("PORT", default_port)),
     )

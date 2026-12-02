@@ -25,14 +25,22 @@ def _training():
 
 
 @cache
-def _classifier():
-    return _training().load_classifier(device="cpu")
+def _classifier(device: str = "cpu"):
+    return _training().load_classifier(device=device)
 
 
-def classify_apparel(image_path: str | None) -> tuple[str, list[list[object]]]:
+def load_classifier(device: str = "cpu"):
+    return _classifier(device)
+
+
+def classify_apparel(
+    image_path: str | None, device: str = "cpu"
+) -> tuple[str, list[list[object]]]:
     if not image_path:
         return "Please upload or select a product photo first.", []
-    predictions = _training().predict_image(image_path, classifier=_classifier())
+    predictions = _training().predict_image(
+        image_path, device=device, classifier=_classifier(device)
+    )
     best_label, score = predictions[0]
     summary = (
         f"### Predicted catalog category: **{best_label}** "
@@ -44,10 +52,14 @@ def classify_apparel(image_path: str | None) -> tuple[str, list[list[object]]]:
     return summary, [[label, round(score, 4)] for label, score in predictions]
 
 
-def classify_apparel_labels(image_path: str | None) -> tuple[str, dict[str, float]]:
+def classify_apparel_labels(
+    image_path: str | None, device: str = "cpu"
+) -> tuple[str, dict[str, float]]:
     if not image_path:
         return "Please upload or select a product photo first.", {}
-    predictions = _training().predict_image(image_path, classifier=_classifier())
+    predictions = _training().predict_image(
+        image_path, device=device, classifier=_classifier(device)
+    )
     best_label, score = predictions[0]
     summary = (
         f"### Predicted catalog category: **{best_label}** "

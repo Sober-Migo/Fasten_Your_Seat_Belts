@@ -16,11 +16,11 @@ A portfolio of five customer-facing AI products built on real-world data. Each p
 
 ## Where it is deployed
 
-- **Portfolio and customer frontend:** [GitHub Pages](https://sober-migo.github.io/Fasten_Your_Seat_Belts/). The Pages site is live; these new `site/` changes publish when pushed to `main`.
-- **Inference API:** configured for **Render Free** in [`render.yaml`](render.yaml), but the Render service has not yet been created. Live interactive inference needs that free service to be connected and deployed. No paid service is configured.
+- **Custom product studio and inference API:** hosted in the existing free [Hugging Face Space](https://huggingface.co/spaces/Sober-Migo/fasten-your-seat-belts-ai). The customer-facing experience is custom HTML/CSS/JavaScript; Gradio is only the Space runtime shell.
+- **GitHub Pages:** [the portfolio](https://sober-migo.github.io/Fasten_Your_Seat_Belts/) remains live on its previous release. The updated frontend will publish there only after the tested Space deployment is approved.
 - **Local full experience:** the root FastAPI app serves both the frontend and product APIs at `http://localhost:7861/`.
 
-The free API can sleep when idle, so its first request may take longer. The frontend shows the API connection state and reports request errors rather than displaying placeholder predictions.
+The free Space can sleep when idle, so its first request may take longer. The frontend shows the API connection state and reports request errors rather than displaying placeholder predictions.
 
 ## Products
 
@@ -107,7 +107,7 @@ Dataset source details, licenses, evaluation, and product limitations are docume
 
 ## Deployment and use
 
-See [`deployment/README.md`](deployment/README.md) for the GitHub Pages frontend, Render Free API configuration, local launch instructions, and data boundaries. Read the source terms and review each model's limitations before commercial or operational use.
+See [`deployment/README.md`](deployment/README.md) for the Hugging Face Space, GitHub Pages publication status, local launch instructions, and data boundaries. Read the source terms and review each model's limitations before commercial or operational use.
 
 ## Learning sources
 

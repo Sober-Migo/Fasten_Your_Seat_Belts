@@ -1,3 +1,3 @@
 window.PORTFOLIO_CONFIG = Object.freeze({
-  apiBaseUrl: "https://fasten-your-seat-belts-api.onrender.com",
+  apiBaseUrl: "https://sober-migo-fasten-your-seat-belts-ai.hf.space",
 });
