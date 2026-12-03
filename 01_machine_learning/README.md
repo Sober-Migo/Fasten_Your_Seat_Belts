@@ -2,7 +2,9 @@
 
 This zone turns the ML learning path into a customer-facing forecasting product. The app forecasts historical **Walmart** weekly sales by store; it does not claim to represent Summit Trail Outfitters or any other retailer.
 
-![Store Sales Outlook product interface](../site/assets/screenshots/01-sales-forecast.png)
+## Live product demo
+
+![Store Sales Outlook forecast demo](assets/demo.gif)
 
 ## Project layout
 

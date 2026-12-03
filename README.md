@@ -8,11 +8,11 @@ A portfolio of five customer-facing AI products built on real-world data. Each p
 
 | Product | Interface preview |
 |---|---|
-| [01 · Store Sales Outlook](01_machine_learning/README.md) | ![Store Sales Outlook forecast dashboard](site/assets/screenshots/01-sales-forecast.png) |
-| [02 · Apparel Vision](02_deep_learning/README.md) | ![Apparel Vision image classification interface](site/assets/screenshots/02-apparel-vision.png) |
-| [03 · Voice of the Customer](03_nlp/README.md) | ![Voice of the Customer sentiment analysis interface](site/assets/screenshots/03-review-insights.png) |
-| [04 · Product Q&A Finder](04_generative_ai_llms/README.md) | ![Product Q&A Finder search results interface](site/assets/screenshots/04-product-qa.png) |
-| [05 · Hermes SQL Assistant](05_applied_systems/01_hermes_sql_assistant/README.md) | ![Hermes SQL Assistant business analytics interface](site/assets/screenshots/05-hermes-sql.png) |
+| [01 · Store Sales Outlook](01_machine_learning/README.md) | ![Store Sales Outlook forecast demo](01_machine_learning/assets/demo.gif) |
+| [02 · Apparel Vision](02_deep_learning/README.md) | ![Apparel Vision image classification demo](02_deep_learning/assets/demo.gif) |
+| [03 · Voice of the Customer](03_nlp/README.md) | ![Voice of the Customer review analysis demo](03_nlp/assets/demo.gif) |
+| [04 · Product Q&A Finder](04_generative_ai_llms/README.md) | ![Product Q&A Finder retrieval demo](04_generative_ai_llms/assets/demo.gif) |
+| [05 · Hermes SQL Assistant](05_applied_systems/01_hermes_sql_assistant/README.md) | ![Hermes SQL Assistant business analytics demo](05_applied_systems/01_hermes_sql_assistant/assets/demo.gif) |
 
 ## Where it is deployed
 

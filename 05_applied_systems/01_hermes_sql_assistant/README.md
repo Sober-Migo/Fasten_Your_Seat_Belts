@@ -2,7 +2,9 @@
 
 Explore real retail transactions through a customer-facing SQL analytics product. Hermes accepts a small set of business questions, runs read-only queries against the full dataset, and shows the SQL and returned rows.
 
-![Hermes SQL Assistant interface](../../site/assets/screenshots/05-hermes-sql.png)
+## Live product demo
+
+![Hermes SQL Assistant business analytics demo](assets/demo.gif)
 
 ## Dataset
 

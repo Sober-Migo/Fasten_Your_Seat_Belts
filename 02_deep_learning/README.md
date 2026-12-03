@@ -2,7 +2,9 @@
 
 This customer-facing product assigns one of six catalog categories to an uploaded apparel photo. It is not a damage, quality, or safety inspector.
 
-![Apparel Vision product interface](../site/assets/screenshots/02-apparel-vision.png)
+## Live product demo
+
+![Apparel Vision image classification demo](assets/demo.gif)
 
 ## Project layout
 

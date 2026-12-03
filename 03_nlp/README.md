@@ -2,7 +2,9 @@
 
 This product estimates whether a real clothing review expresses positive or negative sentiment so staff can prioritize reading it. It does not replace the original message or make customer decisions.
 
-![Voice of the Customer product interface](../site/assets/screenshots/03-review-insights.png)
+## Live product demo
+
+![Voice of the Customer review analysis demo](assets/demo.gif)
 
 ## Project layout
 

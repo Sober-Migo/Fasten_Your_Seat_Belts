@@ -2,7 +2,9 @@
 
 This product searches historical customer questions and answers for similar product questions. It shows the original answer and ASIN as evidence; it does not generate an answer when the data has no relevant match.
 
-![Product Q&A Finder interface](../site/assets/screenshots/04-product-qa.png)
+## Live product demo
+
+![Product Q&A Finder retrieval demo](assets/demo.gif)
 
 ## Project layout
 
