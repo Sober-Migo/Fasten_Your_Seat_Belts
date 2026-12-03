@@ -7,15 +7,15 @@
   serves the custom `site/` frontend and the FastAPI product endpoints. Gradio
   is mounted only as the Space SDK runtime shell; the customer interface is not
   a Gradio UI.
-- **GitHub Pages:** the current Pages site remains on its previous release.
-  Changes on this branch are not published to `main` or Pages.
+- **GitHub Pages:** the portfolio is published from `main` by the
+  `deploy-portfolio.yml` GitHub Actions workflow.
 - **Render:** `render.yaml` remains from the earlier deployment exploration.
   No Render service was created.
 
 The Space can sleep while idle, so its first request after a pause may take
-longer. Apparel image classification uses a short ZeroGPU task; the other API
-endpoints run on CPU. ZeroGPU availability and quotas depend on Hugging Face's
-free-tier limits.
+longer. All product requests, including the compact apparel classifier, run on
+CPU so public demos do not depend on visitor ZeroGPU quotas. The Space retains
+its free ZeroGPU runtime, but inference does not request GPU allocations.
 
 ## Run locally
 

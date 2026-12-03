@@ -59,15 +59,14 @@ def _apparel_product() -> ModuleType:
 
 
 if ZERO_GPU_ENABLED:
-    _apparel_product().load_classifier(device="cuda")
+    # Keep the free Space ZeroGPU-compatible without spending quota on inference.
+    @spaces.GPU(duration=1)
+    def _zero_gpu_runtime_anchor() -> None:
+        return None
 
-    @spaces.GPU(duration=10)
-    def _classify_apparel_image(image_path: str) -> tuple[str, dict[str, float]]:
-        return _apparel_product().classify_apparel_labels(image_path, device="cuda")
-else:
 
-    def _classify_apparel_image(image_path: str) -> tuple[str, dict[str, float]]:
-        return _apparel_product().classify_apparel_labels(image_path, device="cpu")
+def _classify_apparel_image(image_path: str) -> tuple[str, dict[str, float]]:
+    return _apparel_product().classify_apparel_labels(image_path, device="cpu")
 
 
 @cache
