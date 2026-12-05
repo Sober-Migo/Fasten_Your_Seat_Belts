@@ -22,7 +22,7 @@
         <a href="#products">Products</a>
         <a href="#approach">Approach</a>
         <a href="https://github.com/Sober-Migo/Fasten_Your_Seat_Belts/tree/main" target="_blank" rel="noreferrer">Source</a>
-        <a class="nav-cta" href="#studio">Open the studio <span aria-hidden="true">↗</span></a>
+        <a class="nav-cta" href="#contact">Work with me <span aria-hidden="true">↗</span></a>
       </nav>
     </header>
 
@@ -81,7 +81,10 @@
             <div class="card-heading"><span class="project-number">01</span><span class="project-type">MACHINE LEARNING</span><span class="card-arrow">↗</span></div>
             <h3>Store Sales Outlook</h3>
             <p class="project-summary">Plan weekly demand with an evaluated store-level forecast built from Walmart sales history.</p>
-            <img class="project-screenshot" src="assets/screenshots/01-sales-forecast.png" alt="Store Sales Outlook forecast dashboard">
+            <figure class="project-demo">
+              <img class="project-screenshot" src="https://raw.githubusercontent.com/Sober-Migo/Fasten_Your_Seat_Belts/main/01_machine_learning/assets/demo.gif" alt="Recorded Store Sales Outlook demo showing forecast setup and results" loading="lazy">
+              <figcaption>Recorded product demo · Walmart weekly sales forecast</figcaption>
+            </figure>
             <div class="metric-block"><strong>↓ 42.1%</strong><span>lower holdout MAE than the previous-week baseline</span></div>
             <div class="card-meta"><span>Walmart Store Sales · 45 stores</span><span>Forecast horizon: up to 12 weeks</span></div>
             <p class="limitation">Historical Walmart patterns are not a guarantee of future performance.</p>
@@ -92,7 +95,10 @@
             <div class="card-heading"><span class="project-number">02</span><span class="project-type">DEEP LEARNING</span><span class="card-arrow">↗</span></div>
             <h3>Apparel Vision</h3>
             <p class="project-summary">Explore image-based apparel classification with a compact convolutional neural network.</p>
-            <img class="project-screenshot" src="assets/screenshots/02-apparel-vision.png" alt="Apparel Vision image classification interface">
+            <figure class="project-demo">
+              <img class="project-screenshot" src="https://raw.githubusercontent.com/Sober-Migo/Fasten_Your_Seat_Belts/main/02_deep_learning/assets/demo.gif" alt="Recorded Apparel Vision demo showing image classification results" loading="lazy">
+              <figcaption>Recorded product demo · six-category image classification</figcaption>
+            </figure>
             <div class="metric-block"><strong>87.0%</strong><span>validation accuracy on a balanced six-category image sample</span></div>
             <div class="card-meta"><span>Fashion Product Images (Small) · 6 labels</span><span>CPU inference · no image retained</span></div>
             <p class="limitation">Predictions are category suggestions, not a quality or authenticity assessment.</p>
@@ -103,7 +109,10 @@
             <div class="card-heading"><span class="project-number">03</span><span class="project-type">NATURAL LANGUAGE</span><span class="card-arrow">↗</span></div>
             <h3>Voice of the Customer</h3>
             <p class="project-summary">Turn apparel reviews into a sentiment triage signal, with phrases that influenced the prediction.</p>
-            <img class="project-screenshot" src="assets/screenshots/03-review-insights.png" alt="Voice of the Customer sentiment analysis interface">
+            <figure class="project-demo">
+              <img class="project-screenshot" src="https://raw.githubusercontent.com/Sober-Migo/Fasten_Your_Seat_Belts/main/03_nlp/assets/demo.gif" alt="Recorded Voice of the Customer demo showing sentiment and phrase signals" loading="lazy">
+              <figcaption>Recorded product demo · customer review insights</figcaption>
+            </figure>
             <div class="metric-block"><strong>0.830</strong><span>macro F1 on a held-out test set</span></div>
             <div class="card-meta"><span>Real apparel reviews · ratings 1, 2, 4, 5</span><span>Uncertain predictions are flagged</span></div>
             <p class="limitation">A model score is not a verdict; staff should read the original review.</p>
@@ -114,7 +123,10 @@
             <div class="card-heading"><span class="project-number">04</span><span class="project-type">RETRIEVAL</span><span class="card-arrow">↗</span></div>
             <h3>Product Q&amp;A Finder</h3>
             <p class="project-summary">Find related historical product questions and community answers—without inventing a response.</p>
-            <img class="project-screenshot" src="assets/screenshots/04-product-qa.png" alt="Product Q&A Finder search results interface">
+            <figure class="project-demo">
+              <img class="project-screenshot" src="https://raw.githubusercontent.com/Sober-Migo/Fasten_Your_Seat_Belts/main/04_generative_ai_llms/assets/demo.gif" alt="Recorded Product Q&A Finder demo showing evidence-backed search results" loading="lazy">
+              <figcaption>Recorded product demo · evidence-backed product answers</figcaption>
+            </figure>
             <div class="metric-block"><strong>Evidence first</strong><span>Relevant historical answers are ranked and shown with their source product.</span></div>
             <div class="card-meta"><span>Amazon product Q&amp;A · 20,000 records</span><span>Lexical retrieval for free-tier hosting</span></div>
             <p class="limitation">Community answers are not verified manufacturer specifications.</p>
@@ -125,7 +137,10 @@
             <div class="card-heading"><span class="project-number">05</span><span class="project-type">APPLIED SYSTEMS</span><span class="card-arrow">↗</span></div>
             <h3>Hermes SQL Assistant</h3>
             <p class="project-summary">Explore real online-retail transactions with practical business questions and inspect the read-only SQL result.</p>
-            <img class="project-screenshot" src="assets/screenshots/05-hermes-sql.png" alt="Hermes SQL Assistant business analytics interface">
+            <figure class="project-demo">
+              <img class="project-screenshot" src="https://raw.githubusercontent.com/Sober-Migo/Fasten_Your_Seat_Belts/main/05_applied_systems/01_hermes_sql_assistant/assets/demo.gif" alt="Recorded Hermes SQL Assistant demo showing a business question, SQL, and results" loading="lazy">
+              <figcaption>Recorded product demo · read-only business analytics</figcaption>
+            </figure>
             <div class="metric-block"><strong>541,909</strong><span>real transaction records from the public Online Retail dataset</span></div>
             <div class="card-meta"><span>Kaggle Online Retail · CC0</span><span>Read-only SQL · GBP sales values</span></div>
             <p class="limitation">Historical UK retailer transactions from 2010–2011 are not current market data.</p>
@@ -241,6 +256,23 @@
           <p>This custom product studio and its FastAPI endpoints are hosted by the existing free Hugging Face Space. Gradio is used only as the Space runtime shell; customers use this custom interface.</p>
           <p>The free Space may sleep while idle, so the first API request can take longer. All model requests run on CPU, so public demos do not depend on visitor GPU quotas. Model predictions are demonstrative and should not be treated as operational decisions without review.</p>
           <a class="text-link" href="https://github.com/Sober-Migo/Fasten_Your_Seat_Belts/tree/main" target="_blank" rel="noreferrer">Explore the code and training work ↗</a>
+        </div>
+      </section>
+
+      <section class="contact" id="contact" aria-labelledby="contact-title">
+        <div class="section-wrap contact-inner">
+          <div class="contact-copy">
+            <p class="eyebrow">AVAILABLE FOR FREELANCE PROJECTS</p>
+            <h2 id="contact-title">Let’s build something useful.</h2>
+            <p>Explore my work, find me on a freelance platform, or review my CV.</p>
+          </div>
+          <nav class="contact-links" aria-label="Freelance profiles and CV">
+            <a class="contact-link contact-link-primary" href="https://1drv.ms/b/c/06a46e959fbad871/IQD5V44wrcYSR42SYjrQprdfAftQzQIcFhbYnkD1yyDimR8" target="_blank" rel="noopener noreferrer">View CV <span aria-hidden="true">↗</span></a>
+            <a class="contact-link" href="https://www.upwork.com/freelancers/~01611d2297cce0a7c9?mp_source=share" target="_blank" rel="noopener noreferrer">Upwork <span aria-hidden="true">↗</span></a>
+            <a class="contact-link" href="https://www.fiverr.com/sober_migo/buying?source=avatar_menu_profile" target="_blank" rel="noopener noreferrer">Fiverr <span aria-hidden="true">↗</span></a>
+            <a class="contact-link" href="https://www.freelancer.com/u/SoberMigo?frm=SoberMigo&amp;sb=t" target="_blank" rel="noopener noreferrer">Freelancer <span aria-hidden="true">↗</span></a>
+            <a class="contact-link" href="https://www.guru.com/freelancers/sober-migo" target="_blank" rel="noopener noreferrer">Guru <span aria-hidden="true">↗</span></a>
+          </nav>
         </div>
       </section>
     </main>
