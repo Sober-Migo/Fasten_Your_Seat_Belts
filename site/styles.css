@@ -1,1 +1,104 @@
-<NEED_FULL_CSS>
+@import url("https://raw.githubusercontent.com/Sober-Migo/Fasten_Your_Seat_Belts/95574346ad5cfddd294ebd8bf94905e934d66706/site/styles.css");
+
+.project-demo {
+  margin: 1.15rem 0 0;
+  overflow: hidden;
+  background: #f4f3ee;
+  border: 1px solid #e4e6e1;
+  border-radius: 3px;
+}
+
+.project-demo .project-screenshot {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.project-demo figcaption {
+  padding: 0.4rem 0.65rem;
+  color: #64737a;
+  font-size: 0.64rem;
+  line-height: 1.45;
+}
+
+.contact {
+  padding-block: 4.5rem;
+  color: #edf2ef;
+  background:
+    radial-gradient(ellipse at 85% 0, rgb(66 105 93 / 24%), transparent 34%),
+    var(--navy);
+}
+
+.contact-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 3rem;
+}
+
+.contact-copy h2 {
+  max-width: 500px;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(2.2rem, 4vw, 3.2rem);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.contact-copy > p:last-child {
+  margin: 0.9rem 0 0;
+  color: #b7c3c2;
+  font-size: 0.84rem;
+}
+
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0.65rem;
+}
+
+.contact-link {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.82rem;
+  color: #e3ebe7;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 680;
+  text-decoration: none;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.contact-link:hover {
+  color: var(--white);
+  background: rgb(255 255 255 / 8%);
+  border-color: rgb(255 255 255 / 48%);
+}
+
+.contact-link-primary {
+  color: var(--navy);
+  background: var(--mint);
+  border-color: var(--mint);
+}
+
+.contact-link-primary:hover {
+  color: var(--navy);
+  background: #d0f7df;
+  border-color: #d0f7df;
+}
+
+@media (max-width: 680px) {
+  .contact {
+    padding-block: 3.5rem;
+  }
+
+  .contact-inner {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
