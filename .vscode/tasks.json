@@ -3,12 +3,10 @@
   "tasks": [
     {
       "label": "Run customer-facing app",
-      "type": "process",
-      "command": "/usr/bin/env",
+      "type": "shell",
+      "command": "bash",
       "args": [
-        "PORT=7861",
-        "${workspaceFolder}/.venv/bin/python",
-        "app.py"
+        "run.sh"
       ],
       "options": {
         "cwd": "${workspaceFolder}"

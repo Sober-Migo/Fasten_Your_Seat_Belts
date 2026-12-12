@@ -19,11 +19,13 @@ its free ZeroGPU runtime, but inference does not request GPU allocations.
 
 ## Run locally
 
-From the repository root, activate `.venv`, install `requirements.txt`, and
-start the API:
+From the repository root, `./run.sh` creates the environment with uv when
+available (falling back to plain `pip` otherwise), builds the database, and
+starts the app. Or manually:
 
 ```bash
-PORT=7861 python app.py
+uv sync            # or: python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
+PORT=7861 .venv/bin/python app.py
 ```
 
 Open `http://localhost:7861/`. The Online Retail SQLite database is generated

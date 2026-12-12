@@ -55,16 +55,32 @@ Training is part of each project; the portfolio itself stays at the repository r
 
 ## Run the application
 
-Use one workspace-level Python environment:
+The project is managed with [uv](https://docs.astral.sh/uv/) when it is available and automatically falls back to plain `pip` when it is not. Either way one workspace-level `.venv/` environment is used.
+
+**Fastest — one command (uv preferred, pip fallback, builds the SQLite DB, launches):**
+
+```bash
+./run.sh                       # Linux/macOS (Git Bash on Windows works too)
+```
+
+Or do it step by step. **With uv** (recommended):
+
+```bash
+uv sync                        # create .venv and install from uv.lock
+uv run python app.py           # start on http://localhost:7861/
+```
+
+**Without uv** (plain Python + pip, works the same):
 
 ```bash
 python3.11 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
 python -m pip install --upgrade pip
-python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.3.1+cpu"
 python -m pip install -r requirements.txt
 PORT=7861 python app.py
 ```
+
+`requirements.txt` is pinned and already carries the PyTorch CPU index, so `pip install -r requirements.txt` installs the same `torch==2.3.1+cpu` wheel uv uses — no extra flags needed. If you don't have uv and want it: `pip install uv`.
 
 Open [http://localhost:7861/](http://localhost:7861/). In VS Code, use **Terminal → Run Task → Run customer-facing app** to start the same service in a visible integrated terminal. Keep the terminal open while testing and stop the task to shut the service down.
 
@@ -73,7 +89,10 @@ The API health endpoint is `/health`; interactive API documentation is available
 ## Tests
 
 ```bash
-python -m unittest discover -s tests -v
+# with uv:
+uv run python -m unittest discover -s tests -v
+# or with the venv directly (uv or pip created it identically):
+./.venv/bin/python -m unittest discover -s tests -v
 (cd 01_machine_learning && ../.venv/bin/python -m unittest discover -s tests -v)
 (cd 02_deep_learning && ../.venv/bin/python -m unittest discover -s tests -v)
 (cd 03_nlp && ../.venv/bin/python -m unittest discover -s tests -v)
