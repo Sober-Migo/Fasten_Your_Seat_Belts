@@ -12,25 +12,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: pip
-      - name: Install CPU PyTorch
-        run: python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.3.1+cpu"
-      - name: Install project dependencies
-        run: python -m pip install -r requirements.txt
+      - uses: astral-sh/setup-uv@v5
+      - name: Create the environment (uv; requirements.txt is the pip fallback)
+        run: uv sync --frozen
       - name: Test root product portal
-        run: python -m unittest discover -s tests -v
+        run: uv run python -m unittest discover -s tests -v
       - name: Test Walmart forecasting
         working-directory: 01_machine_learning
-        run: python -m unittest discover -s tests -v
+        run: ../.venv/bin/python -m unittest discover -s tests -v
       - name: Test apparel classifier
         working-directory: 02_deep_learning
-        run: python -m unittest discover -s tests -v
+        run: ../.venv/bin/python -m unittest discover -s tests -v
       - name: Test review sentiment
         working-directory: 03_nlp
-        run: python -m unittest discover -s tests -v
+        run: ../.venv/bin/python -m unittest discover -s tests -v
       - name: Test product Q&A search
         working-directory: 04_generative_ai_llms
-        run: python -m unittest discover -s tests -v
+        run: ../.venv/bin/python -m unittest discover -s tests -v
 
   sql-assistant:
     runs-on: ubuntu-latest
@@ -39,9 +37,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install API dependencies
+      - uses: astral-sh/setup-uv@v5
+      - name: Install API dependencies (uv)
         working-directory: 05_applied_systems/01_hermes_sql_assistant
-        run: python -m pip install -r requirements-api.txt
+        run: uv pip install -r requirements-api.txt
       - name: Run SQL regression tests
         working-directory: 05_applied_systems/01_hermes_sql_assistant
-        run: python -m unittest discover -s tests -v
+        run: uv run python -m unittest discover -s tests -v
