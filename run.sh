@@ -14,7 +14,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-# --- 1. Locate a Python interpreter (3.10 - 3.12; torch CPU pins 3.11) --------
+# --- 1. Locate a Python interpreter (3.10 - 3.12) ------------------------------
 pick_python() {
   local cand
   for cand in python3.11 python3.12 python3.10 python3 python; do

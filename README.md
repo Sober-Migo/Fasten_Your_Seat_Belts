@@ -80,7 +80,7 @@ python -m pip install -r requirements.txt
 PORT=7861 python app.py
 ```
 
-`requirements.txt` is pinned and already carries the PyTorch CPU index, so `pip install -r requirements.txt` installs the same `torch==2.3.1+cpu` wheel uv uses — no extra flags needed. If you don't have uv and want it: `pip install uv`.
+`requirements.txt` is pinned to `torch==2.3.1`, the default CUDA-enabled PyPI wheel, so `pip install -r requirements.txt` installs the same GPU wheel uv uses — no extra flags or index needed. If you don't have uv and want it: `pip install uv`.
 
 Open [http://localhost:7861/](http://localhost:7861/). In VS Code, use **Terminal → Run Task → Run customer-facing app** to start the same service in a visible integrated terminal. Keep the terminal open while testing and stop the task to shut the service down.
 

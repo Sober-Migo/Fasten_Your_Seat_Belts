@@ -21,9 +21,9 @@ dependencies = [
     "python-multipart>=0.0.9,<1",
     "uvicorn[standard]>=0.29,<1",
     "httpx>=0.27,<1",
-    # torch is pinned to the small CPU build from the PyTorch index below so
-    # the local venv and the Docker image use the same wheel.
-    "torch==2.3.1+cpu",
+    # torch is pinned to the default PyPI build (CUDA-enabled on Linux) so
+    # the local venv, Docker image and CI all use the same GPU wheel.
+    "torch==2.3.1",
 ]
 
 [dependency-groups]
@@ -36,11 +36,3 @@ dependencies = [
 # and installs the runtime dependencies above, but does not build/install the
 # root repository as a package (you run `python app.py` directly).
 package = false
-
-[tool.uv.sources]
-torch = { index = "pytorch-cpu" }
-
-[[tool.uv.index]]
-name = "pytorch-cpu"
-url = "https://download.pytorch.org/whl/cpu"
-explicit = true
