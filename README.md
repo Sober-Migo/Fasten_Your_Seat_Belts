@@ -80,7 +80,7 @@ python -m pip install -r requirements.txt
 PORT=7861 python app.py
 ```
 
-`requirements.txt` is pinned to `torch==2.3.1`, the default CUDA-enabled PyPI wheel, so `pip install -r requirements.txt` installs the same GPU wheel uv uses — no extra flags or index needed. If you don't have uv and want it: `pip install uv`.
+`requirements.txt` pins the lean web-app dependencies only (no torch — the app never imports it; it runs on CPU or GPU identically). If you don't have uv and want it: `pip install uv`.
 
 Open [http://localhost:7861/](http://localhost:7861/). In VS Code, use **Terminal → Run Task → Run customer-facing app** to start the same service in a visible integrated terminal. Keep the terminal open while testing and stop the task to shut the service down.
 
@@ -101,6 +101,12 @@ uv run python -m unittest discover -s tests -v
 ```
 
 ## Reproduce training
+
+Training needs the optional `gpu` extra (torch + CUDA stack), which the web app does not install by default:
+
+```bash
+uv sync --extra gpu          # or, plain pip: python -m pip install -r requirements-gpu.txt
+```
 
 These commands download public Kaggle data locally and can take time. Downloads are not committed.
 

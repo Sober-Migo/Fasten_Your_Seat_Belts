@@ -34,6 +34,9 @@ ensure_venv() {
   fi
   if command -v uv >/dev/null 2>&1; then
     echo "[run] Installing dependencies with uv (fast path)..."
+    # --no-install-workspace is implicit (package=false). The web app never
+    # imports torch, so the lean core deps are all it needs. To also get
+    # the CUDA training stack: uv sync --frozen --extra gpu
     uv sync --frozen --quiet
     echo "[run] venv ready via uv."
   else

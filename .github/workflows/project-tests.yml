@@ -13,8 +13,9 @@ jobs:
         with:
           python-version: "3.11"
       - uses: astral-sh/setup-uv@v5
-      - name: Create the environment (uv; requirements.txt is the pip fallback)
-        run: uv sync --frozen
+      - name: Create the environment (uv; --all-extras pulls the GPU "gpu" extra
+        # torch needs because the DL product tests import it)
+        run: uv sync --frozen --all-extras
       - name: Test root product portal
         run: uv run python -m unittest discover -s tests -v
       - name: Test Walmart forecasting

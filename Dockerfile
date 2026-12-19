@@ -1,16 +1,16 @@
 # Fasten Your Seat Belts — production image.
 #
 # Depends on uv (installed below) but stays pip-tolerant: if uv is unavailable
-# at build time it falls back to `pip install -r requirements.txt`. The file
-# torch==2.3.1 is the default CUDA-enabled PyPI wheel, so both paths
-# install the identical GPU wheel the local venv uses.
+# at build time it falls back to `pip install -r requirements.txt`. That file
+# pins the lean web-app deps (no torch — the app never imports it; training
+# keeps the CUDA torch behind the optional "gpu" extra).
 FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PORT=7860
 
 WORKDIR /app
 
-# libgomp1 is required by the torch wheel at runtime.
+# libgomp1 covers OpenMP at runtime (scikit-learn/pandas).
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libgomp1 \
     && rm -rf /var/lib/apt/lists/*
@@ -18,8 +18,8 @@ RUN apt-get update \
 # Bring in uv; fall back to pip if the uv package is somehow unavailable.
 RUN pip install --no-cache-dir uv || true
 
-# Install torch (CUDA) and the rest from requirements.txt; uv and pip
-# both read the same pins so the image and the local venv match.
+# Install the web-app deps. requirements.txt carries all pins, so uv and
+# pip produce an identical environment.
 COPY pyproject.toml uv.lock requirements.txt ./
 RUN if command -v uv >/dev/null 2>&1; then \
         uv pip install --system --quiet -r requirements.txt; \

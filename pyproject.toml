@@ -21,8 +21,16 @@ dependencies = [
     "python-multipart>=0.0.9,<1",
     "uvicorn[standard]>=0.29,<1",
     "httpx>=0.27,<1",
-    # torch is pinned to the default PyPI build (CUDA-enabled on Linux) so
-    # the local venv, Docker image and CI all use the same GPU wheel.
+]
+
+[project.optional-dependencies]
+# torch is NOT a core dependency: the web app never imports it, only the
+# training scripts (02_deep_learning/training/...) do. Keeping it behind the
+# "gpu" extra means the web/Docker/CI footprint stays small, while training
+# gets the full CUDA stack:
+#   uv sync --extra gpu            # app + GPU torch (CUDA-enabled PyPI wheel)
+# torch==2.3.1 is the default PyPI wheel (CUDA 12.1 on Linux for cp310-312).
+gpu = [
     "torch==2.3.1",
 ]
 
